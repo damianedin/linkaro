@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Claim your business profile · LINKARO</title>
+  <style>
+    :root { --ink: #0f2a44; --ink-2: #4a5d73; --line: #e3ded3; --paper: #fffdf9; --bg: #f5f3ee; --accent: #0f2a44; --ok: #2f7d4f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+    main { max-width: 620px; margin: 0 auto; padding: 48px 20px 64px; }
+    .brand { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+    h1 { font: 600 clamp(28px, 5vw, 38px)/1.15 Georgia, "Times New Roman", serif; margin: 18px 0 10px; letter-spacing: -.01em; }
+    .lead { color: var(--ink-2); margin: 0 0 28px; }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 26px; box-shadow: 0 1px 2px rgba(15, 42, 68, .04); animation: rise .5s ease both; }
+    .card + .card { margin-top: 16px; animation-delay: .08s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .card { animation: none; } }
+    .company { font: 600 22px/1.3 Georgia, serif; margin: 0; }
+    .city { color: var(--ink-2); margin: 2px 0 0; }
+    .free { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 6px 12px; border-radius: 999px; background: #eaf5ee; color: var(--ok); font-size: 14px; font-weight: 600; }
+    ul.can { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    ul.can li { padding-left: 22px; position: relative; color: var(--ink); }
+    ul.can li::before { content: ""; position: absolute; left: 4px; top: .62em; width: 8px; height: 8px; border-radius: 50%; background: #c9d6e3; }
+    h2 { font-size: 15px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-2); margin: 0 0 14px; }
+    label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+    input[type=text], input[type=email], select { font: inherit; font-weight: 400; padding: 11px 13px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); transition: border-color .2s, box-shadow .2s; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(15, 42, 68, .12); }
+    .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; color: var(--ink-2); }
+    .check input { margin-top: 5px; }
+    .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+    button { font: inherit; font-weight: 600; width: 100%; padding: 13px 18px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; cursor: pointer; transition: transform .15s, box-shadow .2s, opacity .2s; }
+    button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(15, 42, 68, .18); }
+    button:disabled { opacity: .6; cursor: wait; transform: none; box-shadow: none; }
+    .note { font-size: 13.5px; color: var(--ink-2); margin: 12px 0 0; }
+    .status { margin-top: 14px; font-size: 15px; }
+    .status.ok { color: var(--ok); } .status.err { color: #a33a2b; }
+    footer { margin-top: 28px; font-size: 13px; color: var(--ink-2); text-align: center; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">LINKARO</div>
+    <h1>Is this your business?</h1>
+    <p class="lead">We found your business while building LINKARO, our UK business directory. If it is yours, you can claim the profile and keep it accurate.</p>
+
+    <section class="card" aria-live="polite">
+      <p class="company" id="company">Loading…</p>
+      <p class="city" id="city"></p>
+      <span class="free">Claiming your profile is free · no charge</span>
+      <ul class="can">
+        <li>Check the information we hold</li>
+        <li>Correct anything that is out of date</li>
+        <li>Add your services, website and social media</li>
+        <li>Choose how customers can contact you</li>
+      </ul>
+    </section>
+
+    <section class="card" id="form-card">
+      <h2>Claim your business profile</h2>
+      <form id="claim-form" novalidate>
+        <label>Your name<input type="text" id="name" autocomplete="name" maxlength="200" required></label>
+        <label>Email<input type="email" id="email" autocomplete="email" maxlength="320" required></label>
+        <label>Your role (optional)<input type="text" id="role" maxlength="120" placeholder="e.g. Director, Owner"></label>
+        <label>How can we confirm it is your business?
+          <select id="method">
+            <option value="companies_house_officer">I am a director listed at Companies House</option>
+            <option value="email_domain">My email address uses the business website's domain</option>
+            <option value="manual_document">I can share a document (e.g. a business letter or invoice)</option>
+          </select>
+        </label>
+        <div class="hp" aria-hidden="true"><label>Website<input type="text" id="website_url" tabindex="-1" autocomplete="off"></label></div>
+        <label class="check"><input type="checkbox" id="consent"> <span>I confirm I am authorised to act for this business and agree that LINKARO may contact me about this claim.</span></label>
+        <button type="submit" id="submit">Claim your business profile</button>
+        <p class="note">We check every claim by hand before anything changes. We will reply by email.</p>
+        <p class="status" id="status" role="status"></p>
+      </form>
+    </section>
+    <footer>LINKARO · UK business directory · Not your business? You can ignore this page.</footer>
+  </main>
+  <script src="/claim.js"></script>
+</body>
+</html>

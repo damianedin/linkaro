@@ -1,0 +1,132 @@
+name: linkaro-mvp
+
+# Sieci:
+#  mala_internal  — bez wyjścia na zewnątrz: PostgreSQL <-> API.
+#  mala_ingest    — bez wyjścia na zewnątrz: n8n -> API (http://api:8787).
+#  mala_edge      — z wyjściem: publikacja portów na 127.0.0.1 (panel, edytor n8n).
+# Nie dotykamy kontenera n8n-linkaro ani jego sieci linkaro_default.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: mala_baza
+      POSTGRES_USER: mala_owner
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - mala_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mala_owner -d mala_baza"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST: postgres
+      DB_NAME: mala_baza
+      DB_USER: mala_owner
+      TAVILY_ENABLED: "false"
+      # Growth v2 B1 (10.12.2026, zgoda właściciela): tylko endpointy GET /api/growth/* do odczytu; bez licznika Brave i zapisów.
+      GROWTH_V2_READONLY_API: "true"
+      # Growth v2 B2 (10.12.2026, zgoda właściciela): trasy Discovery v2 + kolejka leadów (admin); bez GROWTH_V2_ENABLED → Brave niedostępny.
+      DISCOVERY_V2_ENABLED: "true"
+      # Growth v2 B3 (10.12.2026, zgoda właściciela): trwały licznik Brave (search_usage); Meta, Places i claims nadal wyłączone.
+      GROWTH_V2_ENABLED: "true"
+      # Wspólny budżet Brave (Discovery v2 + wzbogacanie + recovery): trwały licznik search_usage.
+      BRAVE_MONTHLY_LIMIT: "900"
+      BRAVE_DAILY_LIMIT: "40"
+      # Wysyłka zaproszeń (IONOS). Zgoda prawna potwierdzona przez właściciela; hasło tylko w pliku sekretu.
+      MAIL_FROM_ADDRESS: info@linkaro.co.uk
+      MAIL_REPLY_TO: info@linkaro.co.uk
+      SMTP_HOST: smtp.ionos.co.uk
+      SMTP_PORT: "587"
+      SMTP_USER: info@linkaro.co.uk
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      LEGAL_RULES_APPROVED: "true"
+      # AUTO MODE: najwyżej 50 zaproszeń dziennie, jedno co 90 s (ochrona reputacji nadawcy).
+      AUTO_SEND_DAILY_LIMIT: "5"
+      AUTO_SEND_INTERVAL_SECONDS: "90"
+      # Krok AUTO MODE wywołuje n8n (workflow „LINKARO wysyłka zaproszeń”), a nie wewnętrzny zegar API.
+      AUTO_SEND_SCHEDULER: "n8n"
+      # Raport poranny (n8n, 8:00): jedyny adres, na który może pójść.
+      REPORT_EMAIL_TO: user85@gmail.com
+    secrets:
+      - postgres_password
+      - admin_password
+      - ingest_token
+      - companies_house_api_key
+      - tavily_api_key
+      - brave_search_api_key
+      - smtp_password
+    networks:
+      - mala_internal
+      - mala_ingest
+      - mala_edge
+    ports:
+      - "127.0.0.1:8787:8787"
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:3.4.4
+    depends_on:
+      - api
+    environment:
+      N8N_ENCRYPTION_KEY_FILE: /run/secrets/n8n_encryption_key
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_SECURE_COOKIE: "false"
+      GENERIC_TIMEZONE: Europe/London
+    secrets:
+      - n8n_encryption_key
+    volumes:
+      - n8ndata:/home/node/.n8n
+    networks:
+      - mala_ingest
+      - mala_edge
+    ports:
+      - "127.0.0.1:5680:5678"
+    restart: unless-stopped
+
+networks:
+  mala_internal:
+    internal: true
+  mala_ingest:
+    internal: true
+  mala_edge: {}
+
+volumes:
+  pgdata: {}
+  n8ndata: {}
+
+secrets:
+  postgres_password:
+    file: D:/example-secrets/postgres_password
+  admin_password:
+    file: D:/example-secrets/admin_password
+  ingest_token:
+    file: D:/example-secrets/ingest_token
+  n8n_encryption_key:
+    file: D:/example-secrets/n8n_encryption_key
+  companies_house_api_key:
+    file: D:/example-secrets/companies_house_api_key
+  tavily_api_key:
+    file: D:/example-secrets/tavily_api_key
+  # Brave Search (darmowe kredyty, limit wydatków 0). Plik zapisuje właściciel; nigdy w repozytorium.
+  brave_search_api_key:
+    file: D:/example-secrets/brave_search_api_key
+  smtp_password:
+    file: D:/example-secrets/smtp_password

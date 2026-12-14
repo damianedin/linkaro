@@ -1,0 +1,24 @@
+{
+  "name": "linkaro-mvp-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:test": "tsc -p tsconfig.test.json",
+    "test": "npm run build:test && node --test dist-test/discovery/discovery.test.js dist-test/discovery/auto-job.test.js dist-test/outreach/contact-policy.test.js dist-test/outreach/send-errors.test.js dist-test/company-delete.test.js dist-test/company-update.test.js dist-test/manual-edit.test.js dist-test/company-source.test.js dist-test/enrichment/url-guard.test.js dist-test/enrichment/robots.test.js dist-test/enrichment/email-extract.test.js dist-test/enrichment/website-match.test.js dist-test/enrichment/plan.test.js dist-test/enrichment/fetcher.test.js dist-test/enrichment/runner.test.js dist-test/enrichment/search.test.js dist-test/enrichment/search-query.test.js dist-test/enrichment/website-decision.test.js dist-test/migration-policy.test.js dist-test/companies-list.test.js dist-test/enrichment/tavily-safeguards.test.js dist-test/enrichment/contact-pages.test.js dist-test/enrichment/osm-source.test.js dist-test/enrichment/brave-search.test.js dist-test/outreach/manual-send.test.js dist-test/companies-insert.test.js dist-test/duplicate-score.test.js dist-test/enrichment/manual-runner.test.js dist-test/manual-company.test.js dist-test/manual-routes.test.js dist-test/csv-import.test.js dist-test/facebook.test.js dist-test/enrichment/email-fallback.test.js dist-test/email-review/routes.test.js dist-test/queue-routes.test.js dist-test/candidates/candidates.test.js dist-test/outreach/email-template.test.js dist-test/outreach/template-content.test.js dist-test/outreach/message-workflow.test.js dist-test/outreach/message-routes.test.js dist-test/outreach/template-store.integration.test.js dist-test/enrichment/queue-runner.integration.test.js dist-test/outreach/send-service.integration.test.js dist-test/outreach/audience.test.js dist-test/outreach/business-hours.test.js dist-test/outreach/outreach-state.test.js dist-test/outreach/message-content.test.js dist-test/outreach/inbox-classify.test.js dist-test/outreach/inbox-threads.test.js dist-test/outreach/reply-notice.test.js dist-test/outreach/inbox-intent.test.js dist-test/outreach/suppression-identity.test.js dist-test/outreach/inbox-response.test.js dist-test/outreach/inbox-website.test.js dist-test/outreach/inbox-e2e.integration.test.js dist-test/outreach/automation.test.js dist-test/outreach/automation.integration.test.js dist-test/growth/evidence-scorer.test.js dist-test/growth/prefilter.test.js dist-test/growth/search-usage-ledger.test.js dist-test/growth/site-resolver.test.js dist-test/growth/evidence-paths.test.js dist-test/growth/growth-review.test.js dist-test/growth/identity-store.test.js dist-test/growth/growth-pipeline-parts.test.js dist-test/growth/growth-workflows.test.js dist-test/growth/growth-metrics.test.js dist-test/growth/claims-store.test.js dist-test/growth/routes.test.js dist-test/growth/claim-routes.test.js dist-test/growth/sources/sources.test.js dist-test/growth/discovery-routes.test.js dist-test/growth/approved-leads-export.test.js dist-test/growth/reevaluate.test.js dist-test/growth/identity.test.js dist-test/growth/audit-leads-import.test.js dist-test/growth/post-audit-history.test.js",
+    "test:live": "npm run build:test && node --test dist-test/discovery/companies-house.live.test.js"
+  },
+  "dependencies": {
+    "fastify": "^5.1.0",
+    "nodemailer": "^10.6.4",
+    "pg": "^8.13.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.7.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.6.3"
+  }
+}

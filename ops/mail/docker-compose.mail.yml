@@ -1,0 +1,19 @@
+# ARCHIWALNE: od 2026-12-07 te ustawienia są w głównym docker-compose.yml (nakładka nie jest już potrzebna).
+# Użycie: docker compose -f docker-compose.yml -f ops/mail/docker-compose.mail.yml up -d --no-deps api
+# (wymaga wcześniejszego: docker compose build api). Hasło nie jest tu zapisane – jest w pliku secretu.
+services:
+  api:
+    environment:
+      MAIL_FROM_ADDRESS: info@linkaro.co.uk
+      MAIL_REPLY_TO: info@linkaro.co.uk
+      SMTP_HOST: smtp.ionos.co.uk
+      SMTP_PORT: "587"
+      SMTP_USER: info@linkaro.co.uk
+      SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+      LEGAL_RULES_APPROVED: "true"
+    secrets:
+      - smtp_password
+
+secrets:
+  smtp_password:
+    file: D:/example-secrets/smtp_password

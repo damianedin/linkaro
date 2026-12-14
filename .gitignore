@@ -1,0 +1,42 @@
+# Dependencies and build output
+node_modules/
+dist/
+dist-test/
+out/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets (only .env.example is tracked)
+.env
+.env.*
+!.env.example
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Data, dumps, backups and logs (never commit production data)
+data/
+backups/
+backup*/
+logs/
+previews/
+scratchpad/
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+*.csv
+*.tsv
+*.log
+npm-debug.log*
+*.bak
+*.bak-*
+
+# Editors and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

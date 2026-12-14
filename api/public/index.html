@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LINKARO MVP — panel administratora</title>
+  <style>
+    /* Paleta zsynchronizowana z linkaro.co.uk (ciemny granat, bursztyn, zieleń, indygo). */
+    :root {
+      --bg: #0a0e1c;
+      --bg-2: #0f1426;
+      --surface: #131a2e;
+      --surface-2: #19213a;
+      --ink: #f1f5f9;
+      --muted: #94a3b8;
+      --muted-2: #64748b;
+      --line: rgba(255, 255, 255, .08);
+      --line-2: rgba(255, 255, 255, .14);
+      --accent: #f59e0b;
+      --accent-2: #fbbf24;
+      --indigo: #818cf8;
+      --ok: #34d399;
+      --ok-bg: rgba(16, 185, 129, .14);
+      --bad: #fb7185;
+      --bad-bg: rgba(244, 63, 94, .14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, .14);
+      --radius: 18px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 32px rgba(0, 0, 0, .35);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color-scheme: dark;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.5; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 24px; background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: -0.01em; }
+    header .tag { font-size: 12px; color: var(--muted); }
+    nav.tabs { display: flex; gap: 4px; background: #eceef2; padding: 4px; border-radius: 999px; }
+    nav.tabs button {
+      border: 0; background: transparent; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+      color: var(--muted); font: inherit; font-weight: 500; transition: background .2s, color .2s;
+    }
+    nav.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+    nav.tabs button:hover { color: var(--ink); }
+    nav.tabs button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--accent); outline-offset: 2px;
+    }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 1024px) { main { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+    @media (min-width: 1600px) { main { max-width: 1520px; } }
+    .card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px; min-width: 0;
+      animation: rise .35s ease both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+    .card h2 { font-size: 15px; margin: 0 0 14px; font-weight: 600; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    input[type="search"], select {
+      flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px;
+      font: inherit; background: var(--surface); color: var(--ink); transition: border-color .2s;
+    }
+    input[type="search"]:hover, select:hover { border-color: #cbd0d8; }
+    .btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px;
+      border-radius: 8px; font: inherit; font-weight: 500; cursor: pointer;
+      transition: transform .15s, box-shadow .2s, background .2s;
+    }
+    .btn:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+    .btn.approve { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn.reject { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+    tbody tr { cursor: pointer; transition: background .15s; }
+    tbody tr:hover { background: #f3f6fb; }
+    tbody tr[aria-selected="true"] { background: #e8f0fe; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .pill.pending { background: var(--warn-bg); color: var(--warn); }
+    .pill.approved { background: var(--ok-bg); color: var(--ok); }
+    .pill.rejected { background: var(--bad-bg); color: var(--bad); }
+    .pill.source { background: #f1f5f9; color: #334155; }
+    .pill.source.fixture { background: #fef3c7; color: #92400e; }
+    .counts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .count-chip { padding: 4px 12px; border-radius: 999px; background: #f1f5f9; color: #334155; font-size: 13px; }
+    .count-chip strong { font-variant-numeric: tabular-nums; margin-left: 4px; }
+    .count-chip.fixture-chip { background: #fef3c7; color: #92400e; border: 1px dashed #d97706; }
+    .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); cursor: pointer; user-select: none; }
+    .toggle input { width: 16px; height: 16px; accent-color: #d97706; }
+    .fixture-banner { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #fef3c7; color: #92400e; border: 1px dashed #d97706; }
+    tbody tr.fixture-row { background: repeating-linear-gradient(135deg, #fffbeb 0 10px, #ffffff 10px 20px); }
+    tbody tr.fixture-row td:first-child { border-left: 3px solid #d97706; }
+    .pill.strong { background: var(--bad-bg); color: var(--bad); }
+    .pill.medium { background: var(--warn-bg); color: var(--warn); }
+    .pill.weak { background: #eef2ff; color: #3730a3; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0 0 16px; }
+    dt { color: var(--muted); font-size: 13px; }
+    dd { margin: 0; word-break: break-word; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .company-actions { justify-content: space-between; align-items: center; }
+    .edit-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 8px 0 4px; }
+    @media (min-width: 640px) { .edit-grid { grid-template-columns: 1fr 1fr; } }
+    .edit-field { display: grid; gap: 4px; font-size: 12px; color: inherit; opacity: 0.85; }
+    .edit-input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid currentColor; background: transparent; color: inherit; font: inherit; }
+    .empty { padding: 32px 12px; text-align: center; color: var(--muted); }
+    .notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+    .notice.error { background: var(--bad-bg); color: var(--bad); }
+    .notice.ok { background: var(--ok-bg); color: var(--ok); }
+    .notice.warn { background: #fff4e0; color: #7a4b00; }
+    .manual-add { margin: 0 0 16px; }
+    .manual-add summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+    .manual-add[open] summary { margin-bottom: 12px; }
+    .manual-add textarea { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid #d0d5dd; resize: vertical; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 8px; }
+    .hidden { display: none !important; }
+    .dup-item { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; transition: box-shadow .2s; }
+    .dup-item:hover { box-shadow: var(--shadow); }
+    .dup-item .pair { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .notice-banner { color: var(--muted); font-size: 13px; }
+    .form-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    @media (min-width: 720px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+    label.field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    label.field input, label.field select { color: var(--ink); font-size: 15px; }
+    label.field textarea { color: var(--ink); font: inherit; font-size: 15px; padding: 8px 10px; border-radius: 8px; border: 1px solid #d0d5dd; resize: vertical; }
+    label.field input { padding: 8px 10px; border-radius: 8px; border: 1px solid #d0d5dd; }
+    #msg-template-form label.field:focus-within textarea,
+    #msg-template-form label.field:focus-within input { border-color: var(--accent, #a8624a); outline: none; box-shadow: 0 0 0 3px rgba(168, 98, 74, .15); transition: box-shadow .2s ease, border-color .2s ease; }
+    input[type="number"] { padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: var(--surface); color: var(--ink); width: 100%; }
+    fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0; }
+    legend { font-size: 13px; color: var(--muted); padding: 0 6px; }
+    .progress { height: 6px; background: #eceef2; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .progress > span { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+    .pill.queued { background: #eef2ff; color: #3730a3; }
+    .pill.running { background: #e0f2fe; color: #075985; }
+    .pill.completed { background: var(--ok-bg); color: var(--ok); }
+    .pill.failed, .pill.cancelled { background: var(--bad-bg); color: var(--bad); }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* ——— Warstwa marki LINKARO: nadpisuje jasne kolory z bazowych reguł ——— */
+    body {
+      background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(245, 158, 11, .07), transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, rgba(99, 102, 241, .08), transparent 60%),
+        var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: rgba(16, 21, 40, .78); border-bottom: 1px solid var(--line);
+      padding: 14px clamp(16px, 3vw, 32px); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-logo { display: block; height: 36px; width: auto; flex: none; }
+    header h1 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-size: 15px; font-weight: 600; color: var(--ink); }
+    header .tag { color: var(--muted-2); font-size: 12px; }
+    nav.tabs { background: var(--surface); border: 1px solid var(--line); flex-wrap: wrap; }
+    nav.tabs button { color: var(--muted); }
+    nav.tabs button[aria-selected="true"] { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #111827; box-shadow: 0 6px 16px rgba(245, 158, 11, .25); font-weight: 600; }
+    nav.tabs button:hover { color: var(--ink); }
+    .card { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+    .card h2 { font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 700; letter-spacing: -.01em; }
+    input[type="search"], select, label.field input, label.field select, label.field textarea,
+    .manual-add textarea, input[type="number"] {
+      background: var(--bg-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 12px;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted-2); }
+    input[type="search"]:focus, select:focus, label.field input:focus, label.field textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); outline: none;
+    }
+    select option { background: var(--surface); color: var(--ink); }
+    .btn {
+      background: rgba(255, 255, 255, .04); color: var(--ink); border: 1px solid var(--line-2); border-radius: 12px;
+      font-weight: 600; min-height: 40px;
+    }
+    .btn:hover { background: rgba(255, 255, 255, .08); border-color: rgba(245, 158, 11, .45); box-shadow: 0 8px 22px rgba(0, 0, 0, .35); }
+    .btn.approve { background: linear-gradient(135deg, #34d399, #10b981); border-color: transparent; color: #04140d; }
+    .btn.reject { background: var(--bad-bg); border-color: transparent; color: var(--bad); }
+    .btn.primary, #manual-submit {
+      background: linear-gradient(135deg, #fbbf24, #f59e0b 60%, #f97316); border-color: transparent; color: #111827;
+    }
+    .btn:focus-visible, nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    th { color: var(--muted-2); border-bottom: 1px solid var(--line-2); }
+    td { border-bottom: 1px solid var(--line); color: var(--ink); }
+    tbody tr:hover { background: rgba(245, 158, 11, .05); }
+    tbody tr[aria-selected="true"] { background: rgba(245, 158, 11, .10); }
+    .muted { color: var(--muted); }
+    .pill.source { background: rgba(148, 163, 184, .14); color: var(--muted); }
+    .pill.source.fixture, .count-chip.fixture-chip, .fixture-banner { background: rgba(245, 158, 11, .14); color: var(--accent-2); border-color: rgba(245, 158, 11, .5); }
+    .pill.queued { background: rgba(129, 140, 248, .16); color: var(--indigo); }
+    .pill.running { background: rgba(56, 189, 248, .16); color: #7dd3fc; }
+    .pill.completed, .pill.approved { background: var(--ok-bg); color: var(--ok); }
+    .pill.failed, .pill.cancelled, .pill.rejected, .pill.strong { background: var(--bad-bg); color: var(--bad); }
+    .pill.medium, .pill.pending { background: var(--warn-bg); color: var(--warn); }
+    .pill.weak { background: rgba(129, 140, 248, .16); color: var(--indigo); }
+    .count-chip { background: rgba(255, 255, 255, .05); color: var(--muted); border: 1px solid var(--line); }
+    .count-chip strong { color: var(--ink); }
+    .notice.error { background: var(--bad-bg); color: var(--bad); }
+    .notice.ok { background: var(--ok-bg); color: var(--ok); }
+    .notice.warn { background: var(--warn-bg); color: var(--accent-2); }
+    .manual-add summary { color: var(--ink); }
+    .dup-item { border: 1px solid var(--line-2); background: var(--bg-2); }
+    .progress { background: rgba(255, 255, 255, .08); }
+    .progress > span { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+    .toggle input { accent-color: var(--accent); }
+    fieldset { border-color: var(--line-2); }
+    legend { color: var(--muted); }
+    tbody tr.fixture-row { background: repeating-linear-gradient(135deg, rgba(245, 158, 11, .06) 0 10px, transparent 10px 20px); }
+    #msg-template-form label.field:focus-within textarea, #msg-template-form label.field:focus-within input { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); }
+    .card, .btn, nav.tabs, input, select, textarea { transition: background .2s ease, border-color .2s ease, box-shadow .2s ease, color .2s ease, transform .15s ease; }
+
+    /* AUTO MODE: główny przełącznik wysyłki w nagłówku. */
+    .header-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .auto-mode {
+      position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px;
+      padding: 8px 18px 8px 12px; border-radius: 999px; border: 1px solid var(--line-2);
+      background: rgba(255, 255, 255, .04); color: var(--ink); font: inherit; font-weight: 700; letter-spacing: .02em;
+      cursor: pointer; transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .15s ease;
+    }
+    .auto-mode:hover { transform: translateY(-1px); border-color: rgba(52, 211, 153, .55); box-shadow: 0 10px 26px rgba(0, 0, 0, .35); }
+    .auto-mode:active { transform: translateY(0); }
+    .auto-mode:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .auto-mode .switch { position: relative; width: 38px; height: 22px; border-radius: 999px; background: rgba(148, 163, 184, .35); transition: background .25s ease; flex: none; }
+    .auto-mode .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .4); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+    .auto-mode .auto-sub { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+    .auto-mode[aria-pressed="true"] { background: linear-gradient(135deg, rgba(52, 211, 153, .22), rgba(16, 185, 129, .12)); border-color: rgba(52, 211, 153, .6); box-shadow: 0 0 0 4px rgba(52, 211, 153, .10); }
+    .auto-mode[aria-pressed="true"] .switch { background: linear-gradient(135deg, #34d399, #10b981); }
+    .auto-mode[aria-pressed="true"] .switch::after { transform: translateX(16px); }
+    .auto-mode[aria-pressed="true"] .switch { animation: pulse-on 2.4s ease-in-out infinite; }
+    @keyframes pulse-on { 0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .45); } 50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); } }
+    .auto-mode[aria-busy="true"] { opacity: .7; cursor: progress; }
+    /* Wysyłka przy firmie. */
+    .send-cell { white-space: nowrap; }
+    .btn.send { min-height: 34px; padding: 6px 14px; border-radius: 999px; background: linear-gradient(135deg, #fbbf24, #f59e0b 60%, #f97316); border-color: transparent; color: #111827; }
+    .btn.send:hover { box-shadow: 0 8px 20px rgba(245, 158, 11, .30); }
+    .btn.send[aria-busy="true"] { opacity: .7; cursor: progress; }
+    /* ——— Strona FB ——— */
+    .fb-link {
+      display: inline-flex; align-items: center; gap: 7px; max-width: 220px; padding: 5px 11px 5px 6px;
+      border-radius: 999px; border: 1px solid rgba(24, 119, 242, .35); background: rgba(24, 119, 242, .1);
+      color: #9cc3ff; font-size: 13px; font-weight: 600; text-decoration: none;
+      transition: background .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .fb-link::before {
+      content: "f"; flex: 0 0 auto; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+      background: #1877f2; color: #fff; font: 700 13px/1 system-ui, sans-serif; padding-top: 2px; box-sizing: border-box;
+    }
+    .fb-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .fb-link:hover { background: rgba(24, 119, 242, .2); border-color: rgba(24, 119, 242, .6); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(24, 119, 242, .18); }
+    .fb-link:focus-visible { outline: 2px solid #1877f2; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .fb-link { transition: none; } .fb-link:hover { transform: none; } }
+    .sent-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ok); font-weight: 600; }
+    .sent-badge::before { content: "✓"; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--ok-bg); font-size: 11px; }
+    .send-note { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .counts-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+    .counts-row .counts { margin-bottom: 8px; }
+    .btn.add-company { background: linear-gradient(135deg, #fbbf24, #f59e0b 60%, #f97316); border-color: transparent; color: #111827; border-radius: 999px; padding: 8px 18px; }
+    .manual-add { border: 1px solid var(--line-2); border-radius: 16px; padding: 18px; background: var(--bg-2); animation: rise .3s ease both; }
+    .manual-add .manual-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; }
+    .add-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn.csv-btn { border-radius: 999px; padding: 8px 18px; border-color: var(--line-2); transition: transform .2s ease, border-color .2s ease; }
+    .btn.csv-btn:hover { transform: translateY(-1px); border-color: #f59e0b; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .csv-drop { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 16px; border: 2px dashed var(--line-2); border-radius: 14px; cursor: pointer; text-align: center; color: var(--muted); transition: border-color .2s ease, background .2s ease; }
+    .csv-drop:hover, .csv-drop.drag, .csv-drop:focus-within { border-color: #f59e0b; background: rgba(245, 158, 11, .06); color: inherit; }
+    .csv-drop-icon { font-size: 26px; color: #f59e0b; }
+    .csv-table-wrap { max-height: 360px; overflow: auto; margin: 12px 0; border: 1px solid var(--line-2); border-radius: 12px; }
+    .csv-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .csv-table th, .csv-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+    .csv-table th { position: sticky; top: 0; background: var(--bg-2); }
+    .csv-mapping { margin: 12px 0; padding: 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); }
+    .csv-mapping h3 { margin: 0 0 6px; font-size: 15px; }
+    .csv-map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 14px; }
+    .csv-map-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .csv-map-grid select { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--bg-2); color: inherit; font: inherit; }
+    .csv-map-grid select:focus { outline: 2px solid #f59e0b; outline-offset: 1px; }
+    .csv-check { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+    .manual-add .manual-head h2 { margin: 0; }
+
+    /* Karta firmy: panel wysuwany z prawej. Desktop: lista zostaje widoczna obok. Telefon/tablet: nad listą. */
+    :root { --drawer-w: min(460px, 100vw); }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 60; width: var(--drawer-w);
+      display: flex; flex-direction: column;
+      background: linear-gradient(180deg, var(--surface-2), var(--surface));
+      border-left: 1px solid var(--line-2); box-shadow: -24px 0 60px rgba(0, 0, 0, .45);
+      transform: translateX(104%); visibility: hidden;
+      transition: transform .38s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .38s;
+    }
+    body.detail-open .drawer { transform: none; visibility: visible; transition: transform .38s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+    .drawer-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding: 22px 24px 16px; border-bottom: 1px solid var(--line);
+    }
+    .drawer-head h2 { margin: 2px 0 0; font-size: 18px; font-family: "Plus Jakarta Sans", Inter, sans-serif; font-weight: 700; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .drawer-kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+    .drawer-close {
+      flex: none; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line-2);
+      background: rgba(255, 255, 255, .04); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer;
+      transition: background .2s, transform .2s, border-color .2s;
+    }
+    .drawer-close:hover { background: rgba(255, 255, 255, .1); border-color: rgba(245, 158, 11, .5); transform: rotate(90deg); }
+    .drawer-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 18px 24px 28px; overscroll-behavior: contain; }
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 55; background: rgba(5, 8, 18, .55); backdrop-filter: blur(2px);
+      opacity: 0; pointer-events: none; transition: opacity .3s;
+    }
+    body.detail-open .drawer-backdrop { opacity: 1; pointer-events: auto; }
+    #companies-body tr { cursor: pointer; transition: background .15s; }
+    #companies-body tr[aria-selected="true"] { background: rgba(245, 158, 11, .09); box-shadow: inset 3px 0 0 var(--accent); }
+    @media (min-width: 1280px) {
+      /* Szeroki ekran: lista nie jest zasłaniana, tylko robi miejsce na kartę. */
+      body.detail-open .drawer-backdrop { opacity: 0; pointer-events: none; }
+      body.detail-open #view-companies { margin-right: calc(var(--drawer-w) + 16px); transition: margin-right .38s cubic-bezier(.22, 1, .36, 1); }
+      #view-companies { transition: margin-right .38s cubic-bezier(.22, 1, .36, 1); }
+      /* Pod przyklejonym nagłówkiem: zakładki i AUTO MODE zostają widoczne. */
+      .drawer { top: calc(var(--header-h, 85px) + 12px); bottom: 12px; right: 12px; border-radius: 20px; border: 1px solid var(--line-2); }
+    }
+
+    /* ——— Zakładka „Wiadomości e-mail” ——— */
+    #view-messages { padding: 20px clamp(12px, 1.4vw, 20px) 40px; max-width: 1760px; margin: 0 auto; box-sizing: border-box; }
+    .msg-strip { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 720px) { .msg-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .msg-tile {
+      display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 16px;
+      background: linear-gradient(160deg, var(--surface-2), var(--surface)); border: 1px solid var(--line);
+      box-shadow: var(--shadow); min-width: 0; animation: rise .35s ease both;
+    }
+    .msg-tile-label { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted-2); }
+    .msg-tile-value { font-size: 14px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+    .msg-followup { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: var(--bg-2); }
+    .msg-followup-text { display: grid; gap: 4px; min-width: 0; }
+    .msg-followup-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .state-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; border: 1px solid var(--line-2); color: var(--muted); white-space: nowrap; }
+    .state-badge.ok { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
+    .state-badge.info { color: #93c5fd; border-color: rgba(147, 197, 253, .45); }
+    .state-badge.warn { color: #fbbf24; border-color: rgba(251, 191, 36, .45); }
+    .inbox-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; overflow-wrap: anywhere; background: rgba(255, 255, 255, .025); transition: background .15s, border-color .15s; }
+    .inbox-item p { margin: 6px 0 0; white-space: pre-wrap; }
+    .inbox-item.from-client { background: #111b2e; border-left: 3px solid #2f8f86; }
+    .inbox-item.from-system { background: #151b27; border: 1px dashed rgba(148, 163, 184, .28); border-left: 3px solid #475569; }
+    .inbox-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tab-count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: #b45309; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+    .tab-count.hidden { display: none; }
+    .inbox-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .inbox-title { margin: 0 0 4px; font-size: 20px; }
+    .inbox-list { display: grid; gap: 8px; }
+    .inbox-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; transition: border-color .2s, box-shadow .2s, transform .2s; }
+    .inbox-row:hover, .inbox-row:focus-visible { border-color: #b45309; box-shadow: var(--shadow); transform: translateY(-1px); outline: none; }
+    .inbox-row.unread { border-left: 4px solid #b45309; }
+    .inbox-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; background: #b45309; }
+    .inbox-row.read .inbox-dot { background: transparent; }
+    .inbox-main { min-width: 0; }
+    .inbox-snippet { margin: 6px 0 0; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    @media (prefers-reduced-motion: reduce) { .inbox-row { transition: none; } }
+    .inbox-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .inbox-chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 12px; letter-spacing: .02em; cursor: pointer; transition: border-color .15s, background .15s; }
+    .inbox-chip:hover, .inbox-chip:focus-visible { border-color: #b45309; outline: none; }
+    .inbox-chip.active { background: #243247; color: #f8fafc; border-color: #64748b; font-weight: 700; box-shadow: inset 0 -2px 0 #f59e0b; }
+    .inbox-thread { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-bottom: 8px; overflow: hidden; }
+    .inbox-thread.unread { border-left: 4px solid #b45309; }
+    .inbox-thread.is-test { border-style: dashed; }
+    .thread-head { all: unset; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 14px; cursor: pointer; }
+    .thread-head:hover { background: rgba(255, 255, 255, .03); }
+    .thread-head:focus-visible { outline: 2px solid #b45309; outline-offset: -2px; }
+    .thread-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 50%; }
+    .thread-dot.on { background: #b45309; }
+    .thread-main { min-width: 0; display: grid; gap: 4px; }
+    .thread-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .thread-snippet { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+    .thread-side { display: grid; justify-items: end; gap: 6px; font-size: 12px; color: var(--muted); }
+    .thread-unread { background: #b45309; color: #fff; border-radius: 999px; min-width: 22px; padding: 1px 7px; text-align: center; font-weight: 700; }
+    .thread-body { border-top: 1px solid var(--line); padding: 10px 14px 14px; background: rgba(5, 8, 18, .35); }
+    .thread-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .thread-menu { display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: 10px; padding: 6px; background: var(--surface); box-shadow: var(--shadow); }
+    .btn-quiet { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    .btn-quiet:hover, .btn-quiet:focus-visible { border-color: #b45309; outline: none; }
+    .btn-quiet.danger { color: #b91c1c; }
+    .msg-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .draft-host:empty { display: none; }
+    .draft-panel { margin-top: 10px; border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; background: rgba(255, 255, 255, .03); display: grid; gap: 8px; }
+    .draft-body { margin: 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: rgba(0, 0, 0, .25); border-radius: 8px; padding: 10px 12px; }
+    .inbox-item.unread { background: #17203a; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, .2); }
+    .inbox-item.is-test { background: #0f1a36; border: 1px dashed rgba(129, 140, 248, .45); border-left: 3px solid var(--indigo); }
+    .inbox-item.is-bounce { background: #181a24; border: 1px solid rgba(245, 158, 11, .28); border-left: 3px solid #d97706; }
+    @media (max-width: 640px) {
+      .thread-head { grid-template-columns: 10px minmax(0, 1fr); }
+      .thread-side { grid-column: 2; justify-items: start; grid-auto-flow: column; }
+      .inbox-filters { flex-wrap: nowrap; overflow-x: auto; }
+      .inbox-chip { flex: 0 0 auto; }
+      .msg-actions .btn-quiet, .thread-toolbar .btn-quiet { flex: 1 1 auto; min-height: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .inbox-chip, .thread-head { transition: none; } }
+    .msg-layout { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    @media (min-width: 1200px) { .msg-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } }
+    .msg-section-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .msg-section-head h2 { margin: 0 0 4px; font-size: 17px; }
+    .msg-section-head p { margin: 0; font-size: 13px; }
+    .msg-picker { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 14px; }
+    .msg-picker .field { flex: 1 1 260px; margin: 0; }
+    .msg-envelope {
+      display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; margin: 0 0 14px;
+      padding: 14px 16px; border-radius: 14px; background: var(--bg-2); border: 1px solid var(--line); font-size: 13px;
+    }
+    .msg-envelope dt { color: var(--muted-2); font-weight: 600; }
+    .msg-envelope dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+    .msg-blockers:empty, #msg-missing:empty, #msg-template-missing:empty { display: none; }
+    .msg-blockers { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .msg-frame-wrap { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-2); background: #121a30; box-shadow: inset 0 0 0 1px rgba(255,255,255,.02); }
+    #msg-frame, #mail-modal-frame { display: block; width: 100%; height: 760px; border: 0; background: #121a30; overflow: auto; overscroll-behavior: contain; }
+    .msg-send-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .msg-details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+    .msg-details summary { cursor: pointer; font-weight: 600; color: var(--muted); transition: color .2s; }
+    .msg-details summary:hover { color: var(--ink); }
+    .msg-details pre { white-space: pre-wrap; font-family: inherit; font-size: 13px; color: var(--muted); }
+    .msg-group { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px 6px; margin: 0 0 14px; display: grid; gap: 4px; }
+    .msg-group legend { padding: 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+    .msg-group .field { margin-bottom: 10px; }
+    .msg-group .hint { font-weight: 400; color: var(--muted-2); font-size: 12px; margin-left: 6px; }
+    .msg-editor-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .msg-versions { list-style: none; padding: 0; margin: 0; }
+    @media (min-width: 1200px) {
+      .msg-editor { position: sticky; top: calc(var(--header-h, 85px) + 16px); max-height: calc(100vh - var(--header-h, 85px) - 32px); overflow-y: auto; }
+    }
+
+    /* ——— Okno „Pokaż mail” ——— */
+    .row-actions { display: inline-flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .companies-table td:last-child { white-space: nowrap; }
+    .companies-table td:last-child .send-note { white-space: normal; }
+    .btn.preview-mail {
+      min-height: 36px; padding: 6px 14px; border-radius: 999px; font-size: 13px;
+      background: rgba(255, 255, 255, .04); border: 1px solid rgba(226, 180, 160, .45); color: #f1d3c6;
+    }
+    .btn.preview-mail:hover { background: rgba(226, 180, 160, .12); border-color: #e2b4a0; color: #fff; }
+    .mail-modal {
+      width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 32px); padding: 0; border: 1px solid var(--line-2);
+      border-radius: 22px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); color: var(--ink);
+      box-shadow: 0 40px 100px rgba(0, 0, 0, .6); overflow: hidden;
+    }
+    .mail-modal[open] { display: flex; flex-direction: column; animation: modal-in .32s cubic-bezier(.22, 1, .36, 1) both; }
+    .mail-modal::backdrop { background: rgba(5, 8, 18, .7); backdrop-filter: blur(3px); }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+    .mail-modal-head { display: flex; justify-content: space-between; gap: 12px; padding: 20px 22px 14px; border-bottom: 1px solid var(--line); }
+    .mail-modal-head h2 { margin: 2px 0 2px; font-size: 18px; overflow-wrap: anywhere; }
+    .mail-modal-head p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+    .mail-modal-body { flex: 1; min-height: 0; overflow: hidden; background: #121a30; }
+    .mail-modal-body #mail-modal-state { padding: 18px 22px; }
+    .mail-modal-body #mail-modal-state:empty { display: none; }
+    #mail-modal-frame { height: min(70vh, 900px); }
+    .mail-modal-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 22px; border-top: 1px solid var(--line); }
+    .mail-modal-actions { display: flex; gap: 10px; }
+
+    /* Responsywność: telefon (mobile first), tablet, desktop, ultra-wide. */
+    @media (max-width: 720px) {
+      header { padding: 12px 16px; }
+      nav.tabs { width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+      .header-actions { width: 100%; }
+      .auto-mode { width: 100%; justify-content: flex-start; }
+      .counts-row .btn.add-company { width: 100%; }
+      nav.tabs button { white-space: nowrap; }
+      main { padding: 14px; gap: 14px; }
+      .card { padding: 16px; border-radius: 14px; }
+      .toolbar { flex-direction: column; }
+      .toolbar > *, .toolbar input[type="search"], .toolbar select { width: 100%; flex: 0 0 auto; }
+      th, td { padding: 8px 6px; font-size: 13px; }
+      /* Firmy jako karty: przycisk „Wyślij” zawsze widoczny, bez przewijania w bok. */
+      .companies-table thead { display: none; }
+      .companies-table, .companies-table tbody { display: block; }
+      .companies-table tbody tr {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+        padding: 12px 4px; border-bottom: 1px solid var(--line, rgba(255,255,255,.08));
+      }
+      .companies-table tbody td { display: block; padding: 0; border: 0; min-width: 0; overflow-wrap: anywhere; }
+      .companies-table tbody td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: 14px; }
+      .companies-table tbody td:nth-child(2) { grid-column: 1; grid-row: 2; }
+      .companies-table tbody td:nth-child(3) { grid-column: 1; grid-row: 3; color: var(--muted, #9aa4b8); }
+      .companies-table tbody td:nth-child(4) { grid-column: 1; grid-row: 4; }
+      .companies-table tbody td:nth-child(4):has(> .muted) { display: none; }
+      .companies-table tbody td:nth-child(5) { grid-column: 2; grid-row: 1 / span 4; text-align: right; }
+    }
+    @media (min-width: 1800px) { main { max-width: 1680px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="data:image/png;base64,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" width="130" height="35" alt="LINKARO — UK Business Directory">
+      <div>
+        <h1>Panel administratora</h1>
+        <div class="tag">Baza firm · wysyłka zaproszeń</div>
+      </div>
+    </div>
+    <div class="header-actions">
+    <button type="button" class="auto-mode" id="auto-mode-btn" aria-pressed="false" aria-describedby="auto-mode-sub" title="AUTO MODE: automatyczna wysyłka zaproszeń do wszystkich firm z bazy">
+      <span class="switch" aria-hidden="true"></span>
+      <span>AUTO MODE <span class="auto-sub" id="auto-mode-sub">sprawdzanie…</span></span>
+    </button>
+    <nav class="tabs" role="tablist" aria-label="Sekcje">
+      <button role="tab" id="tab-companies" aria-controls="view-companies" aria-selected="true" data-tab="companies">Firmy</button>
+      <button role="tab" id="tab-inbox" aria-controls="view-inbox" aria-selected="false" data-tab="inbox">Skrzynka<span class="tab-count hidden" id="inbox-count" aria-label="nieprzeczytane wiadomości: 0">0</span></button>
+      <button role="tab" id="tab-queue" aria-controls="view-queue" aria-selected="false" data-tab="queue">Kolejka</button>
+      <button role="tab" id="tab-jobs" aria-controls="view-jobs" aria-selected="false" data-tab="jobs">Zlecenia wyszukiwania</button>
+      <button role="tab" id="tab-messages" aria-controls="view-messages" aria-selected="false" data-tab="messages">Wiadomości e-mail</button>
+    </nav>
+    </div>
+  </header>
+
+  <section id="view-companies" role="tabpanel" aria-labelledby="tab-companies" class="card" style="grid-column: 1 / -1">
+    <div id="notice-companies" class="notice hidden" role="status"></div>
+    <div class="counts-row">
+    <div class="counts" aria-label="Liczniki firm">
+      <span class="count-chip real">W bazie (z e-mailem) <strong id="count-real">—</strong></span>
+      <span class="count-chip">W kolejce bez e-maila <strong id="count-queued">—</strong></span>
+      <span class="count-chip">Przeniesione dziś <strong id="count-promoted-today">—</strong></span>
+      <span class="count-chip" id="count-companies-house-wrap">Companies House <strong id="count-companies-house">—</strong></span>
+      <span class="count-chip" id="count-legacy-wrap">Baza legacy <strong id="count-legacy">—</strong></span>
+      <span class="count-chip fixture-chip hidden" id="count-fixture-wrap">Dane testowe (fixture) <strong id="count-fixture">—</strong></span>
+    </div>
+    <div class="add-buttons">
+    <button type="button" class="btn csv-btn" id="csv-btn" aria-controls="csv-card" aria-expanded="false">⇪ Import CSV</button>
+    <button type="button" class="btn add-company" id="add-company-btn" aria-controls="manual-card" aria-expanded="false">+ Dodaj firmę</button>
+    </div>
+    </div>
+    <section class="manual-add hidden" id="csv-card" aria-labelledby="csv-title">
+      <div class="manual-head">
+        <h2 id="csv-title">Import firm z pliku CSV</h2>
+        <button type="button" class="btn" id="csv-close">Zamknij</button>
+      </div>
+      <p class="muted" style="margin:0 0 12px">Kolumny: <strong>name</strong> (wymagana), email, website, phone, city, postcode, company_number, industry, notes. Działają też polskie nazwy (nazwa, e-mail, strona, telefon, miasto, kod pocztowy, numer firmy, branża, notatki), separator przecinek lub średnik. Najpierw podgląd, nic nie zapisuje. Firmy z e-mailem trafiają do bazy od razu jako potwierdzone (jak przy ręcznym dodaniu), bez e-maila do kolejki. Sam import nie wysyła żadnych wiadomości. Limit 500 wierszy, 2 MB.</p>
+      <label class="csv-drop" id="csv-drop">
+        <input type="file" id="csv-file" accept=".csv,text/csv" class="sr-only">
+        <span class="csv-drop-icon" aria-hidden="true">⇪</span>
+        <span id="csv-file-label">Upuść plik CSV tutaj albo kliknij, aby wybrać</span>
+      </label>
+      <div class="actions" style="margin-top:10px">
+        <a class="btn" id="csv-template" download="linkaro-firmy-szablon.csv">Pobierz szablon</a>
+      </div>
+      <div id="csv-error" class="notice error hidden" role="alert"></div>
+      <div id="csv-mapping" class="csv-mapping hidden">
+        <h3>Dopasuj kolumny z Twojego pliku</h3>
+        <p class="muted" style="margin:0 0 10px">Dla każdego pola bazy wybierz kolumnę z pliku. Automat sam dopasował to, co rozpoznał. Zmiana wyboru od razu odświeża podgląd.</p>
+        <div class="csv-map-grid" id="csv-map-grid"></div>
+      </div>
+      <div id="csv-result" class="hidden">
+        <div class="counts" id="csv-counts" aria-live="polite"></div>
+        <div class="csv-table-wrap"><table class="csv-table"><thead><tr><th>Wiersz</th><th>vornvex</th><th>E-mail</th><th>Wynik</th><th>Uwagi</th></tr></thead><tbody id="csv-rows"></tbody></table></div>
+        <label class="csv-check"><input type="checkbox" id="csv-include-possible"> Zapisz też firmy podobne do istniejących (pewne duplikaty są zawsze pomijane)</label>
+        <div class="actions">
+          <button class="btn approve" type="button" id="csv-commit">Zapisz w bazie</button>
+        </div>
+      </div>
+    </section>
+    <section class="manual-add hidden" id="manual-card" aria-labelledby="manual-title">
+      <div class="manual-head">
+        <h2 id="manual-title">Dodaj firmę ręcznie</h2>
+        <button type="button" class="btn" id="manual-close">Zamknij</button>
+      </div>
+      <form id="manual-form" class="form-grid" novalidate>
+        <p class="muted" style="margin:0">vornvex z e-mailem trafia od razu do bazy jako potwierdzona i można do niej wysłać zaproszenie. vornvex bez e-maila trafia do kolejki, gdzie automat szuka jej strony i adresu. Duplikaty są wykrywane automatycznie.</p>
+        <div class="form-grid two">
+          <label class="field">Nazwa firmy *
+            <input type="text" id="manual-name" maxlength="200" required autocomplete="off">
+          </label>
+          <label class="field">Numer Companies House
+            <input type="text" id="manual-number" maxlength="8" autocomplete="off" placeholder="np. SC900001">
+          </label>
+        </div>
+        <div class="form-grid two">
+          <label class="field">Strona WWW
+            <input type="url" id="manual-website" maxlength="200" placeholder="np. talbren.fictional">
+          </label>
+          <label class="field">E-mail firmowy
+            <input type="email" id="manual-email" maxlength="200" autocomplete="off">
+          </label>
+        </div>
+        <label class="field">Strona FB
+          <input type="url" id="manual-facebook" maxlength="300" autocomplete="off" placeholder="np. facebook.com/nazwafirmy">
+        </label>
+        <div class="form-grid two">
+          <label class="field">Telefon
+            <input type="tel" id="manual-phone" maxlength="40" autocomplete="off">
+          </label>
+          <label class="field">Kod pocztowy
+            <input type="text" id="manual-postcode" maxlength="12" autocomplete="off">
+          </label>
+        </div>
+        <label class="field">Notatka
+          <textarea id="manual-notes" rows="3" maxlength="2000"></textarea>
+        </label>
+        <div id="manual-duplicates" class="notice warn hidden" role="alert"></div>
+        <div class="actions">
+          <button class="btn" type="submit" id="manual-submit">Sprawdź i dodaj firmę</button>
+          <button class="btn approve hidden" type="button" id="manual-confirm">Zapisz mimo podobnych firm</button>
+        </div>
+      </form>
+    </section>
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Szukaj: nazwa, e-mail, domena" aria-label="Szukaj firmy">
+      <select id="status-filter" aria-label="Filtr statusu">
+        <option value="" selected>Wszystkie statusy</option>
+        <option value="pending">Oczekujące</option>
+        <option value="approved">Zatwierdzone</option>
+        <option value="rejected">Odrzucone</option>
+      </select>
+      <select id="contact-filter" aria-label="Filtr kontaktu">
+        <option value="all" selected>Wszystkie firmy</option>
+        <option value="has_email">Z e-mailem</option>
+        <option value="no_email">Bez e-maila</option>
+        <option value="has_website">Ze znalezioną stroną</option>
+        <option value="has_facebook">Ze Stroną FB</option>
+        <option value="pending_review">Oczekujące na weryfikację kontaktu</option>
+        <option value="website_probable">Strona prawdopodobna (do decyzji)</option>
+        <option value="do_not_contact">NIE KONTAKTOWAĆ (wypis / skarga)</option>
+        <option value="manual_hold">WSTRZYMANE RĘCZNIE</option>
+      </select>
+      <select id="source-filter" aria-label="Filtr źródła">
+        <option value="real" selected>Wszystkie rzeczywiste</option>
+        <option value="companies_house">Companies House</option>
+        <option value="legacy_base">Baza legacy</option>
+        <option value="manual">Dodane ręcznie</option>
+      </select>
+      <label class="toggle">
+        <input type="checkbox" id="fixture-toggle">
+        <span>Pokaż tylko dane testowe</span>
+      </label>
+    </div>
+    <div id="fixture-banner" class="fixture-banner hidden" role="status">
+      DANE TESTOWE (fixture) — nie są rzeczywistymi potencjalnymi klientami. Tylko do odczytu, nie kwalifikują się do kontaktu.
+    </div>
+    <div class="table-wrap">
+      <table class="companies-table">
+        <thead>
+          <tr><th>Nazwa</th><th>WWW</th><th>E-mail</th><th>Strona FB</th><th>Zaproszenie</th></tr>
+        </thead>
+        <tbody id="companies-body"></tbody>
+      </table>
+    </div>
+    <div id="companies-empty" class="empty hidden">Brak firm dla wybranych filtrów.</div>
+    <div class="pager">
+      <button class="btn" id="prev" type="button">← Poprzednie</button>
+      <span class="muted" id="page-info"></span>
+      <button class="btn" id="next" type="button">Następne →</button>
+    </div>
+  </section>
+
+  <div class="drawer-backdrop" id="detail-backdrop" aria-hidden="true"></div>
+  <aside id="layout-detail" class="drawer" role="dialog" aria-modal="false" aria-labelledby="detail-title" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <span class="drawer-kicker">Karta firmy</span>
+        <h2 id="detail-title">Szczegóły firmy</h2>
+      </div>
+      <button type="button" class="drawer-close" id="detail-close" aria-label="Zamknij kartę firmy">&times;</button>
+    </div>
+    <div class="drawer-body" id="detail-body" aria-live="polite"><p class="muted">Wybierz firmę z listy.</p></div>
+  </aside>
+
+  <section id="view-inbox" role="tabpanel" aria-labelledby="tab-inbox" class="card hidden" style="grid-column: 1 / -1">
+    <div class="inbox-head">
+      <div>
+        <h2 class="inbox-title">Skrzynka</h2>
+        <p class="muted">Odpowiedzi firm na wiadomości wysłane z info@linkaro.co.uk. Model: VORNVEX → KONWERSACJA → WIADOMOŚCI. Kliknij firmę, aby zobaczyć całą korespondencję od pierwszego kontaktu do ostatniej odpowiedzi. Firmy testowe są oznaczone jako TEST.</p>
+      </div>
+      <button type="button" class="btn" id="inbox-refresh">Odśwież</button>
+    </div>
+    <nav class="inbox-filters" id="inbox-filters" aria-label="Filtry Skrzynki"></nav>
+    <div id="notice-inbox" class="notice hidden" role="status"></div>
+    <div id="inbox-list" class="inbox-list" aria-live="polite"></div>
+    <p id="inbox-empty" class="muted hidden">Brak wiadomości od firm.</p>
+  </section>
+
+  <section id="view-messages" role="tabpanel" aria-labelledby="tab-messages" class="hidden" style="grid-column: 1 / -1; display: grid; gap: 20px">
+    <div id="notice-messages" class="notice hidden" role="status"></div>
+
+    <div class="msg-strip" aria-label="Stan wysyłki">
+      <div class="msg-tile">
+        <span class="msg-tile-label">Wysyłka</span>
+        <span class="msg-tile-value" id="msg-sending-status">sprawdzanie…</span>
+      </div>
+      <div class="msg-tile">
+        <span class="msg-tile-label">Aktywny szablon</span>
+        <span class="msg-tile-value" id="msg-template-status">sprawdzanie…</span>
+      </div>
+      <div class="msg-tile">
+        <span class="msg-tile-label">Ostatnia zapisana wersja</span>
+        <span class="msg-tile-value" id="msg-template-head">–</span>
+      </div>
+    </div>
+
+    <div class="msg-followup">
+      <div class="msg-followup-text">
+        <span class="msg-tile-label">Przypomnienie po 7 dniach</span>
+        <span class="msg-tile-value" id="msg-followup-status">sprawdzanie…</span>
+      </div>
+      <div class="msg-followup-actions">
+        <button type="button" class="btn" id="followup-preview-btn">Pokaż przypomnienie</button>
+        <button type="button" class="btn" id="followup-toggle-btn" disabled>Włącz w AUTO</button>
+      </div>
+    </div>
+
+    <div class="msg-layout">
+      <section class="card msg-preview" id="msg-preview-card" aria-labelledby="msg-preview-title">
+        <div class="msg-section-head">
+          <div>
+            <h2 id="msg-preview-title">Podgląd maila</h2>
+            <p class="muted">Dokładnie ten mail dostanie wybrana vornvex, z jej nazwą w powitaniu.</p>
+          </div>
+        </div>
+        <div class="msg-picker">
+          <label class="field">vornvex
+            <select id="msg-company"></select>
+          </label>
+          <button type="button" class="btn" id="msg-preview-btn">Odśwież podgląd</button>
+        </div>
+        <dl class="msg-envelope">
+          <dt>Od</dt><dd id="msg-sender">–</dd>
+          <dt>Do</dt><dd id="msg-to">–</dd>
+          <dt>Odpowiedź do</dt><dd id="msg-reply">–</dd>
+          <dt>Temat</dt><dd id="msg-subject">–</dd>
+        </dl>
+        <div id="msg-blockers" class="msg-blockers"></div>
+        <div id="msg-missing" class="muted"></div>
+        <div class="msg-frame-wrap">
+          <div id="msg-frame" class="email-canvas" role="document" aria-label="Podgląd wiadomości HTML"></div>
+        </div>
+        <div class="msg-send-row">
+          <button type="button" class="btn primary" id="msg-send-btn" disabled>Wyślij do tej firmy</button>
+          <span id="msg-send-hint" class="muted"></span>
+        </div>
+        <details class="msg-details">
+          <summary>Wersja tekstowa (dla programów bez HTML)</summary>
+          <pre id="msg-text"></pre>
+        </details>
+      </section>
+
+      <section class="card msg-editor" id="msg-template-card" aria-labelledby="msg-editor-title">
+        <div class="msg-section-head">
+          <div>
+            <h2 id="msg-editor-title">Treść szablonu</h2>
+            <p class="muted">Jedna treść dla wszystkich firm, po angielsku. Zapis tworzy wersję roboczą, a wysyłka używa tylko aktywnej wersji.</p>
+          </div>
+        </div>
+        <div id="msg-template-missing" class="muted"></div>
+        <form id="msg-template-form" novalidate>
+          <fieldset class="msg-group">
+            <legend>Nagłówek</legend>
+            <label class="field">Temat maila
+              <input id="tpl-subject" name="subject" maxlength="150" autocomplete="off">
+            </label>
+            <label class="field">Powitanie <span class="hint">{{company_name}} = nazwa firmy, wstawiana automatycznie</span>
+              <input id="tpl-greeting" name="greeting" maxlength="200" autocomplete="off">
+            </label>
+          </fieldset>
+          <fieldset class="msg-group">
+            <legend>Treść</legend>
+            <label class="field">Wstęp
+              <textarea id="tpl-intro" name="intro" rows="3" maxlength="1000"></textarea>
+            </label>
+            <label class="field">Zdanie przed listą
+              <input id="tpl-benefitsLead" name="benefitsLead" maxlength="200" autocomplete="off">
+            </label>
+            <label class="field">Korzyści <span class="hint">jedna w wierszu, od 1 do 8</span>
+              <textarea id="tpl-benefits" name="benefits" rows="4"></textarea>
+            </label>
+            <label class="field">Zakończenie
+              <textarea id="tpl-closing" name="closing" rows="2" maxlength="500"></textarea>
+            </label>
+          </fieldset>
+          <fieldset class="msg-group">
+            <legend>Przycisk i podpis</legend>
+            <label class="field">Tekst przycisku <span class="hint">prowadzi do www.linkaro.co.uk</span>
+              <input id="tpl-ctaLabel" name="ctaLabel" maxlength="60" autocomplete="off">
+            </label>
+            <label class="field">Podpis <span class="hint">kolejne wiersze w nowych liniach</span>
+              <textarea id="tpl-signOff" name="signOff" rows="2" maxlength="200"></textarea>
+            </label>
+          </fieldset>
+        </form>
+        <div id="msg-template-issues" class="notice error hidden" role="alert"></div>
+        <div class="msg-editor-actions">
+          <button type="button" class="btn primary" id="tpl-save-btn">Zapisz wersję roboczą</button>
+          <button type="button" class="btn" id="tpl-reset-btn">Przywróć aktywną treść</button>
+        </div>
+        <details class="msg-details">
+          <summary>Historia wersji</summary>
+          <p class="muted">Aktywować można tylko ręcznie. Historii nie da się edytować.</p>
+          <ul id="msg-template-versions" class="msg-versions"></ul>
+        </details>
+      </section>
+    </div>
+  </section>
+
+  <dialog id="mail-modal" class="mail-modal" aria-labelledby="mail-modal-title">
+    <div class="mail-modal-head">
+      <div>
+        <span class="drawer-kicker">Podgląd maila</span>
+        <h2 id="mail-modal-title">–</h2>
+        <p class="muted" id="mail-modal-meta"></p>
+      </div>
+      <button type="button" class="drawer-close" id="mail-modal-close" aria-label="Zamknij podgląd">&times;</button>
+    </div>
+    <div class="mail-modal-body">
+      <div id="mail-modal-state" class="muted">Ładowanie…</div>
+      <div id="mail-modal-frame" class="email-canvas" role="document" aria-label="Mail, który dostanie vornvex"></div>
+    </div>
+    <div class="mail-modal-foot">
+      <span id="mail-modal-note" class="muted"></span>
+      <div class="mail-modal-actions">
+        <button type="button" class="btn" id="mail-modal-cancel">Zamknij</button>
+        <button type="button" class="btn send" id="mail-modal-send">Wyślij ten mail</button>
+      </div>
+    </div>
+  </dialog>
+
+  <section id="view-queue" role="tabpanel" aria-labelledby="tab-queue" class="card hidden" style="grid-column: 1 / -1">
+    <h2>Kolejka firm bez e-maila</h2>
+    <p class="muted" style="margin:0 0 14px">Automat szuka oficjalnej strony i adresu e-mail. vornvex przechodzi do bazy dopiero, gdy strona jest potwierdzona, a e-mail pochodzi z tej strony. Brak wyniku: kolejna próba po 7, potem po 14 dniach; po 3 próbach vornvex zostaje tu z oznaczeniem „nie znaleziono”. Nic nie jest usuwane.</p>
+    <div class="counts" id="queue-summary" aria-label="Stan kolejki"></div>
+    <div id="notice-queue" class="notice hidden" role="status"></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nazwa</th><th>Nr CH</th><th>Stan</th><th class="num">Próby</th><th>Następna próba</th><th>Ostatni wynik</th></tr>
+        </thead>
+        <tbody id="queue-body"></tbody>
+      </table>
+    </div>
+    <div id="queue-empty" class="empty hidden">Kolejka jest pusta: wszystkie firmy mają e-mail.</div>
+      <h3 style="margin:24px 0 6px">E-maile do zatwierdzenia</h3>
+    <p class="muted" style="margin:0 0 12px">Znaleziono e-mail, ale bez potwierdzonej strony firmy. Sprawdź stronę źródłową. Zatwierdzenie przenosi firmę do bazy i pozwala na wysyłkę; odrzucenie tylko zamyka propozycję (nic nie jest usuwane).</p>
+    <div id="notice-review" class="notice hidden" role="status"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>vornvex</th><th>Miasto</th><th>E-mail</th><th>Strona źródłowa</th><th>Decyzja</th></tr></thead>
+        <tbody id="review-body"></tbody>
+      </table>
+    </div>
+    <p id="review-empty" class="muted hidden">Brak propozycji do sprawdzenia.</p>
+  </section>
+
+  <section id="view-jobs" role="tabpanel" aria-labelledby="tab-jobs" class="hidden" style="grid-column: 1 / -1; display: grid; gap: 20px">
+    <div id="notice-jobs" class="notice hidden" role="status"></div>
+    <div class="card">
+      <h2>Nowe zlecenie wyszukiwania</h2>
+      <p class="muted" style="margin:0 0 14px">Zlecenie czeka w kolejce; harmonogram n8n uruchamia je co 15 minut. Nowe firmy trafiają do <strong>oczekujących</strong> i „do weryfikacji”. Nic nie jest kontaktowane ani zatwierdzane automatycznie. Branża to tylko filtr wyszukiwania i nie jest przypisywana firmom.</p>
+      <form id="job-form" class="form-grid">
+        <label class="field">Kody SIC 2007 (5 cyfr, po przecinku)
+          <input type="text" id="job-sic" list="sic-options" inputmode="numeric" placeholder="np. 81210, 81221" required>
+          <datalist id="sic-options">
+            <option value="81210">General cleaning of buildings</option>
+            <option value="81221">Window cleaning services</option>
+            <option value="81222">Specialised cleaning services</option>
+            <option value="81229">Other building and industrial cleaning activities</option>
+            <option value="81290">Other cleaning services</option>
+          </datalist>
+        </label>
+        <div class="form-grid two">
+          <label class="field">Kraj
+            <select id="job-country"><option value="GB">Wielka Brytania (Companies House)</option></select>
+          </label>
+          <label class="field">Region
+            <select id="job-region">
+              <option value="">Cała Wielka Brytania</option>
+              <option value="Scotland">Szkocja</option>
+              <option value="England">Anglia</option>
+              <option value="Wales">Walia</option>
+              <option value="Northern Ireland">Irlandia Północna</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-grid two">
+          <label class="field">Miasto (opcjonalnie)
+            <input type="search" id="job-city" maxlength="100" placeholder="np. Glasgow">
+          </label>
+          <label class="field">Liczba NOWYCH firm do znalezienia
+            <input type="number" id="job-target" min="1" max="5000" value="10" required>
+          </label>
+        </div>
+        <div class="actions">
+          <button class="btn approve" type="submit" id="job-submit">Dodaj zlecenie do kolejki</button>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="toolbar" style="justify-content: space-between; align-items: center">
+        <h2 style="margin:0">Zlecenia</h2>
+        <span class="muted">odświeżane automatycznie</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Utworzono</th><th>Źródło</th><th>SIC</th><th>Lokalizacja</th><th>Postęp</th><th>Status</th><th class="num">Nowe</th><th class="num">Istniejące</th></tr>
+          </thead>
+          <tbody id="jobs-body"></tbody>
+        </table>
+      </div>
+      <div id="jobs-empty" class="empty hidden">Brak zleceń. Utwórz pierwsze powyżej.</div>
+    </div>
+  </section>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

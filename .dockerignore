@@ -1,0 +1,18 @@
+# Kontekst budowania obrazu API (api/Dockerfile, kontekst = C:/example/linkaro-source).
+# Obraz potrzebuje tylko: api/package*.json, api/tsconfig*.json, api/src, api/public, db/migrations.
+# Wszystko inne jest wykluczone, w tym kopie danych produkcyjnych (backups) i zależności hosta.
+**/node_modules
+**/dist
+**/dist-test
+**/*.log
+.git
+.claude
+backups
+backup-*
+scratchpad
+docs
+n8n
+ops
+outreach
+README.md
+docker-compose.yml

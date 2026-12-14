@@ -79,7 +79,7 @@ export interface ResolverResult {
 const RANK: Record<EvidenceResult['category'], number> = { CONFIRMED: 3, PROBABLE: 2, REVIEW: 1, REJECT: 0 };
 
 export function hostOf(raw: string): string | null {
-  // Inny schemat niż http(s) (mailto:, javascript:, tel:, ftp:) nie jest adresem strony – bez tego „mailto:user19@treybren.fictional” dawało „b.co”.
+  // Inny schemat niż http(s) (mailto:, javascript:, tel:, ftp:) nie jest adresem strony – bez tego „mailto:user20@treybren.fictional” dawało „b.co”.
   if (/^[a-z][a-z0-9+.-]*:/i.test(raw) && !/^https?:\/\//i.test(raw)) return null;
   try {
     const url = new URL(raw.includes('://') ? raw : `https://${raw}`);

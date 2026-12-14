@@ -4,7 +4,7 @@ import { ownerAlertNotice, type ReplyCandidate } from './reply-notice.js';
 
 const reply = (over: Partial<ReplyCandidate>): ReplyCandidate => ({
   company: 'Acme Ltd',
-  from: 'user1@mirbren.fictional',
+  from: 'user2@talbren.fictional',
   subject: 'Re: współpraca',
   snippet: 'Dziękujemy za wiadomość.',
   is_test: false,

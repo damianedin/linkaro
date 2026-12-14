@@ -54,7 +54,7 @@ test('Meta page matching needs name AND place; two matches are ambiguous', () =>
   assert.equal(matchPage(company, [page('1', { city: 'Leeds' })])?.id, '1');
   assert.equal(matchPage(company, [page('1', { city: 'York' })]), null, 'name alone is not enough');
   assert.equal(matchPage(company, [page('1', { city: 'Leeds' }), page('2', { postcode: 'LS1 1AA' })]), null);
-  assert.equal(firstWebsite('facebook.com/acme mirbren.fictional'), 'https://mirbren.fictional');
+  assert.equal(firstWebsite('facebook.com/acme talbren.fictional'), 'https://talbren.fictional');
   assert.equal(firstWebsite('javascript:alert(1)'), null);
 });
 

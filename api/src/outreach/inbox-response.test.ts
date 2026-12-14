@@ -4,7 +4,7 @@ import { prepareResponse, replySubject, reviewDraft, type DraftIntent } from './
 import type { Intent } from './inbox-intent.js';
 
 const SUBJECT = 'Re: LINKARO website';
-const OPPORTUNITY = { url: 'https://www.corbren.fictional', issues: ['the page has no meta description'] };
+const OPPORTUNITY = { url: 'https://www.mirbren.fictional', issues: ['the page has no meta description'] };
 const SALES_INTENTS: DraftIntent[] = ['INTERESTED', 'WEBSITE_INTERESTED', 'AUDIT_INTERESTED', 'PRICE_QUESTION', 'QUESTION', 'CALL_REQUEST'];
 
 test('INTERESTED, pytanie, cena i prośba o rozmowę dają szkic, który przechodzi review', () => {
@@ -31,7 +31,7 @@ test('HAS_WEBSITE_ALREADY bez zweryfikowanej okazji nie ma szkicu (brak ogólnej
 test('HAS_WEBSITE_ALREADY z okazją używa tylko adresu z wiadomości i przechodzi review', () => {
   const draft = prepareResponse({ intent: 'HAS_WEBSITE_ALREADY', subject: SUBJECT, opportunity: OPPORTUNITY });
   assert.ok(draft);
-  assert.match(draft.body, /corbren\.fictional/);
+  assert.ok(draft.body.includes(new URL(OPPORTUNITY.url).hostname));
   assert.equal(reviewDraft(draft, [OPPORTUNITY.url]).status, 'READY_FOR_DAMIAN');
   assert.equal(reviewDraft(draft).status, 'BLOCKED', 'adres spoza dozwolonej listy musi blokować');
 });

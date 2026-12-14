@@ -11,7 +11,7 @@ const denyAdmin = async (_request: unknown, reply: { code: (n: number) => { send
 const validBody = {
   company_id: '00000000-0000-4000-8000-000000000001',
   name: 'Jane Owner',
-  email: 'user46@talbren.fictional',
+  email: 'user47@vexbren.fictional',
   method: 'manual_document',
   consent: true,
 };
@@ -64,7 +64,7 @@ test('public claim submit validates input, honeypot and consent, and is rate lim
 });
 
 test('public claim page: served without DB, company lookup exposes only name + city, rejects bad ids, is rate limited', async () => {
-  const rows: Record<string, { name: string; city: string | null; email: string }> = { '00000000-0000-4000-8000-000000000001': { name: 'ACME LTD', city: 'Leeds', email: 'user47@mirbren.fictional' } };
+  const rows: Record<string, { name: string; city: string | null; email: string }> = { '00000000-0000-4000-8000-000000000001': { name: 'ACME LTD', city: 'Leeds', email: 'user48@talbren.fictional' } };
   const db = { query: async (_sql: string, params: string[]) => ({ rows: rows[params[0]!] ? [rows[params[0]!]] : [] }) } as unknown as pg.Pool;
   const app = Fastify();
   registerClaimRoutes(app, db, { admin: denyAdmin as never }, { allowedOrigin: ORIGIN, publicDir: new URL('../../public/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), lookupLimiter: new WindowLimiter(2, 60_000) });

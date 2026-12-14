@@ -59,14 +59,14 @@ test('claim codes: stored hashed, expire, lock after attempts, reject malformed 
 });
 
 test('claim verification helpers: company domain only, officer name match, safe owner updates', () => {
-  assert.equal(emailMatchesDomain('user58@mirbren.fictional', 'www.mirbren.fictional'), true);
-  assert.equal(emailMatchesDomain('user59@mail.mirbren.fictional', 'mirbren.fictional'), true);
-  assert.equal(emailMatchesDomain('user60@mirtal.fictional', 'mirbren.fictional'), false);
-  assert.equal(emailMatchesDomain('user61@gmail.com', null), false);
+  assert.equal(emailMatchesDomain('user59@talbren.fictional', 'www.talbren.fictional'), true);
+  assert.equal(emailMatchesDomain('user60@mail.talbren.fictional', 'talbren.fictional'), true);
+  assert.equal(emailMatchesDomain('user61@mirtal.fictional', 'talbren.fictional'), false);
+  assert.equal(emailMatchesDomain('user62@gmail.com', null), false);
   assert.equal(claimantMatchesOfficer('Jane Smith', ['SMITH, Jane Mary']), true);
   assert.equal(claimantMatchesOfficer('Jane Smith', ['SMITH, John']), false);
   assert.equal(claimantMatchesOfficer('Smith', ['SMITH, Jane']), false);
-  assert.deepEqual(validateOwnerUpdate('website', ' https://mirbren.fictional '), { field: 'website', value: 'https://mirbren.fictional' });
+  assert.deepEqual(validateOwnerUpdate('website', ' https://talbren.fictional '), { field: 'website', value: 'https://talbren.fictional' });
   assert.throws(() => validateOwnerUpdate('website', 'javascript:alert(1)'), ClaimError);
   assert.throws(() => validateOwnerUpdate('facebook_url', 'https://evil.example/acme'), ClaimError);
   assert.throws(() => validateOwnerUpdate('description', '<script>x</script>'), ClaimError);

@@ -15,7 +15,7 @@ export interface InboxRow {
   company_name: string | null;
   from_email: string;
   subject: string;
-  snippet: string;
+  snippet: string | null;
   received_at: Date;
   read_at: Date | null;
   is_test: boolean;
@@ -33,7 +33,7 @@ export interface InboxThread {
   message_count: number;
   last_kind: string;
   last_subject: string;
-  last_snippet: string;
+  last_snippet: string | null;
   last_at: Date;
   has_system: boolean;
 }

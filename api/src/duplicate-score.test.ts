@@ -26,8 +26,8 @@ test('ta sama nazwa i e-mail to pewny duplikat', () => {
 
 test('ten sam e-mail przy innej nazwie trafia do weryfikacji, nie jest pewnym duplikatem', () => {
   const result = assessDuplicate(
-    { name: 'Sparkle Window Cleaners', email: 'office@talbren.fictional' },
-    { name: 'Harbour Plumbing Services', email: 'office@talbren.fictional' },
+    { name: 'Sparkle Window Cleaners', email: 'office@vexbren.fictional' },
+    { name: 'Harbour Plumbing Services', email: 'office@vexbren.fictional' },
   );
   assert.equal(result.verdict, 'probable');
   assert.ok(result.reasons.includes('email'));
@@ -68,7 +68,7 @@ test('różne nazwy bez wspólnych sygnałów nie są duplikatem', () => {
 
 test('podobieństwo nazw ignoruje kolejność słów i formy prawne', () => {
   assert.equal(nameSimilarity('Smith & Sons Ltd', 'Sons Smith Limited'), 1);
-  assert.ok(nameSimilarity('corbren', 'Zenith Solar') < 0.2);
+  assert.ok(nameSimilarity('mirbren', 'Zenith Solar') < 0.2);
 });
 
 test('pusta nazwa nie daje podobieństwa', () => {

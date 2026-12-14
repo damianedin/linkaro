@@ -9,7 +9,7 @@ const input = {
   companyName: 'Acme & <Sons> Ltd',
   category: 'Plumbing & Heating',
   city: 'Manchester',
-  website: 'https://www.mirbren.fictional/',
+  website: 'https://www.talbren.fictional/',
   facebookUrl: 'https://www.facebook.com/acme',
   claimUrl: 'https://linkaro.co.uk/claim/abc',
   unsubscribeUrl: 'https://linkaro.co.uk/unsubscribe/abc',
@@ -64,7 +64,7 @@ test('rejects non-HTTPS claim links, foreign facebook hosts and missing sender a
 
 test('website and facebook are shown as plain host text, not links', () => {
   const r = renderClaimEmail('A', input);
-  assert.ok(!r.html.includes('href="https://www.mirbren.fictional'));
-  assert.ok(r.text.includes('Website: mirbren.fictional'));
+  assert.ok(!r.html.includes('href="https://www.talbren.fictional'));
+  assert.ok(r.text.includes('Website: talbren.fictional'));
   assert.ok(r.text.includes('Facebook: facebook.com/acme'));
 });

@@ -8,16 +8,16 @@ const check = (name: string, email: string | null, companyNumber: string | null 
 
 test('spółka z własną domeną przechodzi', () => {
   for (const name of ['Clean Ltd', 'CLEAN LIMITED', 'Clean LLP', 'Clean PLC', 'Clean C.I.C.', 'Clean (Scotland) Ltd.']) {
-    assert.deepEqual(check(name, 'info@dunbren.fictional'), [], name);
+    assert.deepEqual(check(name, 'info@corbren.fictional'), [], name);
   }
-  assert.deepEqual(check('Clean Services', 'info@dunbren.fictional', 'SC900001'), [], 'numer Companies House');
+  assert.deepEqual(check('Clean Services', 'info@corbren.fictional', 'SC900001'), [], 'numer Companies House');
 });
 
 test('jednoosobowa działalność i prywatna skrzynka zostają tylko do ręcznej wysyłki', () => {
   assert.deepEqual(check('Jan Cleaning', 'info@vexvex.fictional'), ['not_a_company']);
   assert.deepEqual(check('rosvex', 'info@rosvex.fictional'), ['not_a_company']);
-  assert.deepEqual(check('Clean Ltd', 'user70@gmail.com'), ['private_mailbox']);
-  assert.deepEqual(check('Jan Cleaning', 'user71@hotmail.co.uk'), ['not_a_company', 'private_mailbox']);
+  assert.deepEqual(check('Clean Ltd', 'user71@gmail.com'), ['private_mailbox']);
+  assert.deepEqual(check('Jan Cleaning', 'user72@hotmail.co.uk'), ['not_a_company', 'private_mailbox']);
 });
 
 test('warunek SQL używa tych samych stałych', () => {

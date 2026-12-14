@@ -70,7 +70,7 @@ test('unverified e-mail is refused', async () => {
 
 test('malformed or header-injection recipient is refused', async () => {
   const f = fakeTransport();
-  await assert.rejects(sendApprovedEmail(configOpen, f.transport, { ...okMessage, to: 'user19@treybren.fictional\r\nBcc: x@y.z' }), SendBlockedError);
+  await assert.rejects(sendApprovedEmail(configOpen, f.transport, { ...okMessage, to: 'user20@treybren.fictional\r\nBcc: x@y.z' }), SendBlockedError);
   await assert.rejects(sendApprovedEmail(configOpen, f.transport, { ...okMessage, to: 'not-an-address' }), SendBlockedError);
   assert.equal(f.sent.length, 0);
 });

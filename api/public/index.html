@@ -389,6 +389,7 @@
     .draft-host:empty { display: none; }
     .draft-panel { margin-top: 10px; border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; background: rgba(255, 255, 255, .03); display: grid; gap: 8px; }
     .draft-body { margin: 0; white-space: pre-wrap; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--ink); background: rgba(0, 0, 0, .25); border-radius: 8px; padding: 10px 12px; }
+    .msg-body { margin: 6px 0 10px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; font: 14px/1.6 system-ui, sans-serif; color: var(--ink); background: rgba(0, 0, 0, .18); border-radius: 8px; padding: 10px 12px; }
     .inbox-item.unread { background: #17203a; box-shadow: inset 0 0 0 1px rgba(245, 158, 11, .2); }
     .inbox-item.is-test { background: #0f1a36; border: 1px dashed rgba(129, 140, 248, .45); border-left: 3px solid var(--indigo); }
     .inbox-item.is-bounce { background: #181a24; border: 1px solid rgba(245, 158, 11, .28); border-left: 3px solid #d97706; }
@@ -576,7 +577,7 @@
         </div>
         <div class="form-grid two">
           <label class="field">Strona WWW
-            <input type="url" id="manual-website" maxlength="200" placeholder="np. talbren.fictional">
+            <input type="url" id="manual-website" maxlength="200" placeholder="np. vexbren.fictional">
           </label>
           <label class="field">E-mail firmowy
             <input type="email" id="manual-email" maxlength="200" autocomplete="off">

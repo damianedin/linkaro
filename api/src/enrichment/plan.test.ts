@@ -5,7 +5,7 @@ import { planCompanyUpdate, type EmailFinding, type SiteFinding } from './plan.j
 const site: SiteFinding = { url: 'https://sparbren.fictional/', domain: 'sparbren.fictional', level: 'confirmed' };
 const empty = { website: null, domain: null, email: null };
 const general: EmailFinding = { email: 'info@sparbren.fictional', kind: 'general', sourcePageUrl: 'https://sparbren.fictional/contact', mxStatus: 'ok' };
-const personal: EmailFinding = { email: 'user39@sparbren.fictional', kind: 'personal', sourcePageUrl: 'https://sparbren.fictional/team', mxStatus: 'ok' };
+const personal: EmailFinding = { email: 'user40@sparbren.fictional', kind: 'personal', sourcePageUrl: 'https://sparbren.fictional/team', mxStatus: 'ok' };
 
 const probableSite: SiteFinding = { url: 'https://mirval.fictional/', domain: 'mirval.fictional', level: 'probable' };
 
@@ -19,7 +19,7 @@ test('probable site never writes website, domain or email, even with usable addr
 });
 
 test('probable site does not overwrite or conflict with existing contact fields', () => {
-  const plan = planCompanyUpdate({ website: null, domain: 'corval.fictional', email: 'user40@corval.fictional' }, probableSite, [general]);
+  const plan = planCompanyUpdate({ website: null, domain: 'corval.fictional', email: 'user41@corval.fictional' }, probableSite, [general]);
   assert.equal(plan.setWebsite, null);
   assert.equal(plan.setEmail, null);
   assert.deepEqual(plan.conflicts, []);
@@ -40,10 +40,10 @@ test('prefers a general mailbox with working MX and skips addresses whose domain
 });
 
 test('existing email is never overwritten; a different address becomes a conflict', () => {
-  const plan = planCompanyUpdate({ ...empty, email: 'user41@sparbren.fictional' }, site, [general]);
+  const plan = planCompanyUpdate({ ...empty, email: 'user42@sparbren.fictional' }, site, [general]);
   assert.equal(plan.setEmail, null);
   assert.deepEqual(plan.conflicts, [
-    { field: 'email', existing: 'user41@sparbren.fictional', incoming: general.email, sourceUrl: general.sourcePageUrl },
+    { field: 'email', existing: 'user42@sparbren.fictional', incoming: general.email, sourceUrl: general.sourcePageUrl },
   ]);
 });
 

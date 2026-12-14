@@ -61,7 +61,7 @@ services:
       # Krok AUTO MODE wywołuje n8n (workflow „LINKARO wysyłka zaproszeń”), a nie wewnętrzny zegar API.
       AUTO_SEND_SCHEDULER: "n8n"
       # Raport poranny (n8n, 8:00): jedyny adres, na który może pójść.
-      REPORT_EMAIL_TO: user85@gmail.com
+      REPORT_EMAIL_TO: user86@gmail.com
     secrets:
       - postgres_password
       - admin_password

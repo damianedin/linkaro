@@ -5,7 +5,7 @@ export interface ReplyNotice {
   company: string;
   from: string;
   subject: string;
-  snippet: string;
+  snippet: string | null;
 }
 
 /** Zachowuje akapity, usuwa pozostałe znaki sterujące z obcej treści. */
@@ -53,7 +53,7 @@ export function renderReplyNotice(reply: ReplyNotice): { subject: string; text: 
     `Temat: ${cleanLine(reply.subject) || '(bez tematu)'}`,
     '',
     'Początek wiadomości:',
-    cleanBlock(reply.snippet) || '(brak treści)',
+    cleanBlock(reply.snippet ?? '') || '(brak treści)',
     '',
     'Odpisz ze skrzynki info@linkaro.co.uk (nie odpowiadaj na to powiadomienie).',
     'Całą wiadomość znajdziesz w tej skrzynce, a firmę w panelu LINKARO.',

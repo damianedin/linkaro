@@ -28,13 +28,13 @@ function fakeClient(existingName: string | null): { client: pg.PoolClient; calls
 const INPUT: CompanyInput = {
   sourceCode: 'manual',
   sourceRef: 'ref-1',
-  name: 'corbren Ltd',
-  emailRaw: 'info@corbren.fictional',
+  name: 'mirbren Ltd',
+  emailRaw: 'info@mirbren.fictional',
   postcodeRaw: 'EH1 1AA',
 };
 
 test('pewny duplikat (ten sam e-mail i podobna nazwa) nie wstawia firmy', async () => {
-  const { client, calls } = fakeClient('CORBREN LIMITED');
+  const { client, calls } = fakeClient('MIRBREN LIMITED');
   const result = await insertCompany(client, INPUT);
 
   assert.equal(result.inserted, false);

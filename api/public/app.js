@@ -563,7 +563,14 @@
     return el('article', { class: `inbox-item from-client${entry.is_test ? ' is-test' : ''}${entry.kind === 'bounce' ? ' is-bounce' : ''}${unread ? ' unread' : ''}` }, [
       el('div', { class: 'inbox-meta' }, meta),
       el('div', { class: 'muted' }, [textNode(`Od: ${entry.from_email ?? ''} · Temat: ${entry.subject ?? ''}`)]),
-      el('p', {}, [textNode(entry.snippet)]),
+      ...(entry.body
+        ? [el('div', { class: 'msg-body' }, [textNode(entry.body)])]
+        : [
+            el('p', {}, [textNode(entry.snippet ?? '')]),
+            ...(entry.kind === 'bounce' || entry.kind === 'auto_reply'
+              ? []
+              : [el('p', { class: 'muted' }, [textNode('Pełna treść niedostępna: wiadomość sprzed zapisu pełnej treści. Widoczny tylko podgląd.')])]),
+          ]),
       el('div', { class: 'msg-actions' }, [
         el('button', { type: 'button', class: 'btn-quiet', onclick: () => setReadState(entry, unread, onChange) }, [
           textNode(unread ? 'OZNACZ JAKO PRZECZYTANE' : 'OZNACZ JAKO NIEPRZECZYTANE'),
@@ -1140,7 +1147,7 @@
     invalid: ['rejected', 'Błąd danych'],
     existing: ['source', 'Już zaimportowana'],
   };
-  const CSV_TEMPLATE = 'name,email,website,facebook,phone,city,postcode,company_number,industry,notes\r\nExample Cleaning Ltd,info@talbren.fictional,example.co.uk,facebook.com/examplecleaning,0141 000 0000,Glasgow,G1 1AA,SC900001,Cleaning,\r\n';
+  const CSV_TEMPLATE = 'name,email,website,facebook,phone,city,postcode,company_number,industry,notes\r\nExample Cleaning Ltd,info@vexbren.fictional,example.co.uk,facebook.com/examplecleaning,0141 000 0000,Glasgow,G1 1AA,SC900001,Cleaning,\r\n';
   const csvState = { text: null, name: '', headers: [], mapping: null };
   $('csv-template').href = URL.createObjectURL(new Blob(['﻿' + CSV_TEMPLATE], { type: 'text/csv;charset=utf-8' }));
 

@@ -102,7 +102,7 @@ test('unsubscribe by e-mail: mailto only to the LINKARO address', () => {
   const r = renderOutreachEmail({ ...input, unsubscribeUrl: mailto });
   assert.ok(r.html.includes(`href="${mailto}"`));
   assert.ok(r.text.includes(mailto));
-  assert.throws(() => renderOutreachEmail({ ...input, unsubscribeUrl: 'mailto:user77@obervex.fictional' }), OutreachTemplateError);
+  assert.throws(() => renderOutreachEmail({ ...input, unsubscribeUrl: 'mailto:user78@obervex.fictional' }), OutreachTemplateError);
 });
 
 test('logo source: cid for sending, data PNG for preview, other schemes rejected', () => {

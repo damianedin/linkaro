@@ -149,7 +149,7 @@ test('przypomnienie: po 7 dniach, raz; odpowiedź, wypis i zwrot je blokują', {
 test('poczta niezwiązana z wysyłką nie jest zapisywana; wypis po tokenie działa z obcego adresu', { skip: !url }, async () => {
   const pool = new pg.Pool({ connectionString: url });
   try {
-    const noise = { messageId: `<noise-${run}>`, from: 'user72@dunvex.fictional', subject: 'Offer', text: 'Buy now. Unsubscribe here.' };
+    const noise = { messageId: `<noise-${run}>`, from: 'user73@dunvex.fictional', subject: 'Offer', text: 'Buy now. Unsubscribe here.' };
     assert.equal((await processInboundMail(pool, noise)).result, 'ignored');
     const stored = await pool.query('SELECT 1 FROM inbox_messages WHERE message_id = $1', [noise.messageId]);
     assert.equal(stored.rowCount, 0);

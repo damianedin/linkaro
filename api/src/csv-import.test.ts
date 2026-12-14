@@ -19,7 +19,7 @@ test('splitCsv obsługuje cudzysłowy, średniki i nowe linie w polu', () => {
 });
 
 test('parseCompaniesCsv waliduje wiersze, BOM i duplikaty w pliku', () => {
-  const csv = '﻿name,email,website,company_number\nAcme Ltd,info@mirbren.fictional,mirbren.fictional,SC900001\n,user6@vexbren.fictional,,\nAcme Two,info@mirbren.fictional,,\nBad Mail,nie-mail,,\n';
+  const csv = '﻿name,email,website,company_number\nAcme Ltd,info@talbren.fictional,talbren.fictional,SC900001\n,user7@rosbren.fictional,,\nAcme Two,info@talbren.fictional,,\nBad Mail,nie-mail,,\n';
   const parsed = parseCompaniesCsv(csv);
   assert.equal(parsed.error, null);
   assert.equal(parsed.rows.length, 4);
@@ -30,20 +30,20 @@ test('parseCompaniesCsv waliduje wiersze, BOM i duplikaty w pliku', () => {
 });
 
 test('parseCompaniesCsv prosi o wskazanie kolumny z nazwą, gdy nie ma jej w nagłówku', () => {
-  const parsed = parseCompaniesCsv('Kolumna X,mail\nAlfa,user7@rosbren.fictional\n');
+  const parsed = parseCompaniesCsv('Kolumna X,mail\nAlfa,user8@dunbren.fictional\n');
   assert.equal(parsed.needsMapping, true);
   assert.deepEqual(parsed.headers, ['Kolumna X', 'mail']);
   assert.equal(parsed.rows.length, 0);
   assert.equal(parsed.error, null);
-  assert.equal(parseCompaniesCsv('Firma,mail\nAlfa,user7@rosbren.fictional\n').needsMapping, false);
+  assert.equal(parseCompaniesCsv('Firma,mail\nAlfa,user8@dunbren.fictional\n').needsMapping, false);
 });
 
 test('ręczne dopasowanie kolumn nadpisuje automatyczne i obsługuje dowolne nagłówki', () => {
-  const csv = 'Kolumna X;Skrzynka;Miasto Główne\nAlfa Ltd;user7@rosbren.fictional;Glasgow\n';
+  const csv = 'Kolumna X;Skrzynka;Miasto Główne\nAlfa Ltd;user8@dunbren.fictional;Glasgow\n';
   const parsed = parseCompaniesCsv(csv, { name: 0, email: 1, city: 2 });
   assert.equal(parsed.needsMapping, false);
   assert.equal(parsed.rows[0]!.body?.name, 'Alfa Ltd');
-  assert.equal(parsed.rows[0]!.body?.email, 'user7@rosbren.fictional');
+  assert.equal(parsed.rows[0]!.body?.email, 'user8@dunbren.fictional');
   assert.equal(parsed.rows[0]!.body?.city, 'Glasgow');
   assert.deepEqual(parsed.unknownHeaders, []);
 });
@@ -54,7 +54,7 @@ test('parseCompaniesCsv odrzuca plik z przekroczonym limitem wierszy', () => {
 });
 
 test('csvSourceRef jest stały dla tych samych danych', () => {
-  const body = parseCompaniesCsv('name,email\nAcme,user8@mirbren.fictional\n').rows[0]!.body!;
+  const body = parseCompaniesCsv('name,email\nAcme,user9@talbren.fictional\n').rows[0]!.body!;
   assert.equal(csvSourceRef(body), csvSourceRef({ ...body }));
   assert.match(csvSourceRef(body), /^csv-[0-9a-f]{32}$/);
 });
@@ -73,7 +73,7 @@ function fakeClient(dupRows: Array<Record<string, unknown>> = []) {
 }
 
 test('podgląd niczego nie zapisuje, zapis używa SAVEPOINT', async () => {
-  const parsed = parseCompaniesCsv('name,email\nAcme,user8@mirbren.fictional\nNoMail Ltd,\n');
+  const parsed = parseCompaniesCsv('name,email\nAcme,user9@talbren.fictional\nNoMail Ltd,\n');
   const preview = fakeClient();
   const p = await runCsvImport(preview.client, parsed, { commit: false, includePossible: false });
   assert.deepEqual([p.counts.new, p.saved], [2, 0]);
@@ -86,7 +86,7 @@ test('podgląd niczego nie zapisuje, zapis używa SAVEPOINT', async () => {
 });
 
 test('pewny duplikat nie jest zapisywany', async () => {
-  const parsed = parseCompaniesCsv('name,company_number,email\nClean Scotland Ltd,SC900001,user9@dunbren.fictional\n');
+  const parsed = parseCompaniesCsv('name,company_number,email\nClean Scotland Ltd,SC900001,user10@corbren.fictional\n');
   const existing = { id: 'e', name: 'ZANBREN LTD', city: null, company_number: 'SC900001', email: null, website: null, source_code: 'companies_house', status: 'pending', domain: null, postcode: null };
   const { client, calls } = fakeClient([existing]);
   const r = await runCsvImport(client, parsed, { commit: true, includePossible: true });
@@ -100,7 +100,7 @@ test('kolumna Strona FB jest rozpoznawana i zapisywana kanonicznie; zły adres t
   assert.equal(mapHeader('Facebook URL'), 'facebook');
   assert.equal(mapHeader('fb'), 'facebook');
   assert.equal(mapHeader('Strona'), 'website');
-  const parsed = parseCompaniesCsv('Nazwa;E-mail;Strona FB\nAcme;user8@mirbren.fictional;m.facebook.com/acme?ref=x\nBeta;user10@kelbren.fictional;https://www.facebook.com/sharer.php?u=x\n');
+  const parsed = parseCompaniesCsv('Nazwa;E-mail;Strona FB\nAcme;user9@talbren.fictional;m.facebook.com/acme?ref=x\nBeta;user11@kelbren.fictional;https://www.facebook.com/sharer.php?u=x\n');
   assert.equal(parsed.rows[0]!.body?.facebook, 'm.facebook.com/acme?ref=x');
   assert.equal(parsed.rows[1]!.body, null);
   assert.match(parsed.rows[1]!.errors.join(), /Strona FB/);
@@ -108,7 +108,7 @@ test('kolumna Strona FB jest rozpoznawana i zapisywana kanonicznie; zły adres t
 
 function fbClient(existingFacebook: string | null, sourceCode = 'legacy') {
   const calls: Array<{ sql: string; params: unknown[] }> = [];
-  const existing = { id: 'e1', name: 'VEXAN DECOR', city: null, company_number: null, email: 'user11@gmail.com', website: null, source_code: sourceCode, status: 'approved', domain: 'gmail.com', postcode: null };
+  const existing = { id: 'e1', name: 'VEXAN DECOR', city: null, company_number: null, email: 'user12@gmail.com', website: null, source_code: sourceCode, status: 'approved', domain: 'gmail.com', postcode: null };
   const client = {
     query: async (sql: string, params: unknown[] = []) => {
       calls.push({ sql, params });
@@ -121,7 +121,7 @@ function fbClient(existingFacebook: string | null, sourceCode = 'legacy') {
 }
 
 test('vornvex już w bazie: plik uzupełnia pustą Stronę FB, nie nadpisuje istniejącej', async () => {
-  const parsed = parseCompaniesCsv('name,email,facebook\nVEXAN DECOR,user11@gmail.com,facebook.com/vexandecor\n');
+  const parsed = parseCompaniesCsv('name,email,facebook\nVEXAN DECOR,user12@gmail.com,facebook.com/vexandecor\n');
   const preview = fbClient(null);
   const p = await runCsvImport(preview.client, parsed, { commit: false, includePossible: false });
   assert.equal(p.counts.blocked, 1);

@@ -253,7 +253,7 @@ export function scoreEvidence(input: ScoringInput): EvidenceResult {
 
   // 5. Kontakt w domenie strony, telefon z wiarygodnego źródła.
   const domainEscaped = domain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  // Koniec domeny: nie kolejny znak nazwy ani dalszy człon (user50@vexmir.fictional nie jest adresem w qras.co); kropka na końcu zdania tak.
+  // Koniec domeny: nie kolejny znak nazwy ani dalszy człon (user51@vexmir.fictional nie jest adresem w qras.co); kropka na końcu zdania tak.
   const emailOnDomain = input.pages.some((page) => new RegExp(`[a-z0-9._%+-]+@(?:www\\.)?${domainEscaped}(?![a-z0-9-]|\\.[a-z0-9])`, 'i').test(page.html));
   if (emailOnDomain) add({ code: 'email_on_domain', points: 5 });
   const phone = digitsOnly(input.company.phone ?? '');

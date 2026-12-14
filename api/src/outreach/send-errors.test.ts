@@ -8,7 +8,7 @@ test('recognises the permanent recipient rejections seen in production', () => {
     isPermanentRecipientError("Can't send mail - all recipients were rejected: 550-Requested action not taken: mailbox unavailable\n550 invalid DNS MX or A/AAAA resource record 1MSI6i-1xz8eZ49Ye-00I6MT"),
     true,
   );
-  assert.equal(isPermanentRecipientError('550 5.1.1 <user84@talbren.fictional>: Recipient address rejected: user unknown'), true);
+  assert.equal(isPermanentRecipientError('550 5.1.1 <user85@vexbren.fictional>: Recipient address rejected: user unknown'), true);
   assert.equal(isPermanentRecipientError('554 5.1.2 Bad destination host'), true);
 });
 

@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import { loadConfig } from './config.js';
 import { createPool, runMigrations } from './db.js';
 import { registerRoutes } from './routes.js';
+import { cleanupExpiredInboxContent } from './outreach/inbox-retention.js';
 
 const config = loadConfig();
 const pool = createPool(config);
@@ -38,5 +39,15 @@ app.setErrorHandler((error: unknown, request, reply) => {
 });
 
 registerRoutes(app, pool, config);
+
+// Retencja treści Skrzynki (12 miesięcy): przy starcie i co 24 h. W logu tylko liczba wyczyszczonych wierszy.
+const runRetention = (): Promise<void> =>
+  cleanupExpiredInboxContent(pool)
+    .then((cleaned) => app.log.info({ cleaned }, 'Retencja treści Skrzynki'))
+    .catch((error: unknown) => app.log.error({ code: (error as { code?: string }).code }, 'Retencja treści Skrzynki nie powiodła się'));
+void runRetention();
+const retentionTimer = setInterval(() => void runRetention(), 24 * 60 * 60 * 1000);
+retentionTimer.unref();
+app.addHook('onClose', async () => clearInterval(retentionTimer));
 
 await app.listen({ host: '0.0.0.0', port: config.port });

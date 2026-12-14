@@ -36,12 +36,12 @@ function depsFor(pages: Record<string, string>, mx: MxStatus, links: string[] = 
 
 test('pickReviewEmail odrzuca adresy bez działającego MX i wybiera ogólny przed imiennym', () => {
   const findings: EmailFinding[] = [
-    { email: 'user35@mirbren.fictional', kind: 'personal', sourceUrl: HOME, mxStatus: 'ok' },
-    { email: 'info@mirbren.fictional', kind: 'general', sourceUrl: HOME, mxStatus: 'ok' },
-    { email: 'user36@mirbren.fictional', kind: 'general', sourceUrl: HOME, mxStatus: 'missing' },
+    { email: 'user36@talbren.fictional', kind: 'personal', sourceUrl: HOME, mxStatus: 'ok' },
+    { email: 'info@talbren.fictional', kind: 'general', sourceUrl: HOME, mxStatus: 'ok' },
+    { email: 'user37@talbren.fictional', kind: 'general', sourceUrl: HOME, mxStatus: 'missing' },
   ];
-  assert.equal(pickReviewEmail(findings)?.email, 'info@mirbren.fictional');
-  assert.equal(pickReviewEmail([{ email: 'user37@mirbren.fictional', kind: 'general', sourceUrl: HOME, mxStatus: 'missing' }]), null);
+  assert.equal(pickReviewEmail(findings)?.email, 'info@talbren.fictional');
+  assert.equal(pickReviewEmail([{ email: 'user38@talbren.fictional', kind: 'general', sourceUrl: HOME, mxStatus: 'missing' }]), null);
 });
 
 test('znajduje e-mail na stronie, która ma nazwę firmy i numer rejestrowy', async () => {

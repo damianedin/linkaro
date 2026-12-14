@@ -4,7 +4,7 @@ import { classifyMail, ownText, type InboundMail } from './inbox-classify.js';
 
 const mail = (over: Partial<InboundMail>): InboundMail => ({
   messageId: '<1@test>',
-  from: 'info@dunbren.fictional',
+  from: 'info@corbren.fictional',
   subject: 'Re: Get found by local customers on LINKARO',
   text: '',
   ...over,
@@ -27,7 +27,7 @@ test('prośby o rezygnację', () => {
 });
 
 test('token z nagłówka List-Unsubscribe jest odczytywany z tematu', () => {
-  const result = classifyMail(mail({ from: 'user77@obervex.fictional', subject: 'Unsubscribe 329DB069-4b91-45c7-9087-e2bef1f1013d' }));
+  const result = classifyMail(mail({ from: 'user78@obervex.fictional', subject: 'Unsubscribe 329DB069-4b91-45c7-9087-e2bef1f1013d' }));
   assert.equal(result.kind, 'unsubscribe');
   assert.equal(result.token, '329db069-4b91-45c7-9087-e2bef1f1013d');
 });
@@ -42,27 +42,27 @@ test('trwały zwrot w formacie DSN i IONOS', () => {
   const dsn = classifyMail(mail({
     from: 'mailer-daemon@sparvex.fictional',
     subject: 'Undelivered Mail Returned to Sender',
-    text: 'Final-Recipient: rfc822; user79@dunbren.fictional\nAction: failed\nStatus: 5.1.1',
+    text: 'Final-Recipient: rfc822; user80@corbren.fictional\nAction: failed\nStatus: 5.1.1',
   }));
   assert.equal(dsn.kind, 'bounce');
-  assert.deepEqual(dsn.failedRecipients, ['user79@dunbren.fictional']);
+  assert.deepEqual(dsn.failedRecipients, ['user80@corbren.fictional']);
 
   const exim = classifyMail(mail({
     from: 'mailer-daemon@treyvex.fictional',
     subject: 'Mail delivery failed: returning message to sender',
-    text: 'This message was created automatically by mail delivery software.\n\nuser79@dunbren.fictional\n  SMTP error from remote server: 550 No such user',
+    text: 'This message was created automatically by mail delivery software.\n\nuser80@corbren.fictional\n  SMTP error from remote server: 550 No such user',
   }));
   assert.equal(exim.kind, 'bounce');
-  assert.deepEqual(exim.failedRecipients, ['user79@dunbren.fictional']);
+  assert.deepEqual(exim.failedRecipients, ['user80@corbren.fictional']);
 });
 
 test('opóźnienie dostarczenia nie wyklucza adresu', () => {
-  const result = classifyMail(mail({ from: 'postmaster@x.com', subject: 'Delivery delayed', text: 'will retry\nuser79@dunbren.fictional\nStatus: 4.4.7' }));
+  const result = classifyMail(mail({ from: 'postmaster@x.com', subject: 'Delivery delayed', text: 'will retry\nuser80@corbren.fictional\nStatus: 4.4.7' }));
   assert.equal(result.kind, 'auto_reply');
 });
 
 test('zwykły nadawca nie może udawać zwrotu', () => {
-  assert.equal(classifyMail(mail({ text: 'Final-Recipient: rfc822; user82@x.com\nStatus: 5.1.1' })).kind, 'reply');
+  assert.equal(classifyMail(mail({ text: 'Final-Recipient: rfc822; user83@x.com\nStatus: 5.1.1' })).kind, 'reply');
 });
 
 test('ownText ucina cytat', () => {

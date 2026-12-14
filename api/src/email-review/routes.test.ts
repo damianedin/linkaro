@@ -26,7 +26,7 @@ async function buildApp(pool: pg.Pool) {
 }
 
 test('lista zwraca tylko oczekujące propozycje', async () => {
-  const { pool, sql } = fakePool([{ id: 'r1', email: 'info@mirbren.fictional', status: 'pending', name: 'Acme' }]);
+  const { pool, sql } = fakePool([{ id: 'r1', email: 'info@talbren.fictional', status: 'pending', name: 'Acme' }]);
   const app = await buildApp(pool);
   const response = await app.inject({ method: 'GET', url: '/api/email-review' });
   assert.equal(response.statusCode, 200);
@@ -45,7 +45,7 @@ test('zatwierdzenie nieistniejącej pozycji zwraca 404 i nic nie zapisuje', asyn
 });
 
 test('pozycja już rozstrzygnięta nie może być zatwierdzona ani odrzucona ponownie', async () => {
-  const { pool } = fakePool([{ candidate_id: 'c1', status: 'approved', email: 'info@mirbren.fictional' }]);
+  const { pool } = fakePool([{ candidate_id: 'c1', status: 'approved', email: 'info@talbren.fictional' }]);
   const app = await buildApp(pool);
   const reject = await app.inject({ method: 'POST', url: '/api/email-review/r1/reject', payload: {} });
   assert.equal(reject.statusCode, 409);
@@ -53,7 +53,7 @@ test('pozycja już rozstrzygnięta nie może być zatwierdzona ani odrzucona pon
 });
 
 test('odrzucenie zmienia status na odrzucony i kandydata na no_email, bez usuwania', async () => {
-  const { pool, sql } = fakePool([{ candidate_id: 'c1', status: 'pending', email: 'info@mirbren.fictional' }]);
+  const { pool, sql } = fakePool([{ candidate_id: 'c1', status: 'pending', email: 'info@talbren.fictional' }]);
   const app = await buildApp(pool);
   const response = await app.inject({ method: 'POST', url: '/api/email-review/r1/reject', payload: {} });
   assert.equal(response.statusCode, 200);

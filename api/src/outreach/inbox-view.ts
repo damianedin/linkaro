@@ -32,6 +32,8 @@ export interface TimelineEntry {
   read_at: Date | null;
   is_test: boolean;
   deletable: boolean;
+  /** Pełna czysta treść klienta; null dla starych wiadomości (zapisanych tylko jako podgląd) i wpisów wysłanych. */
+  body: string | null;
   /** Intencja odpowiedzi (tylko wiadomości przychodzące). */
   intent: string | null;
   /** Stan szkicu odpowiedzi, jeśli istnieje. */
@@ -68,8 +70,8 @@ export async function listInbox(pool: pg.Pool, filter: InboxFilter = 'all'): Pro
 
 export async function companyTimeline(pool: pg.Pool, companyId: string): Promise<CompanyTimeline> {
   const [incoming, sends, followups] = await Promise.all([
-    pool.query<{ id: string; kind: string; from_email: string; subject: string; snippet: string; received_at: Date; read_at: Date | null; is_test: boolean; intent: string | null; draft_status: string | null }>(
-      `SELECT m.id, m.kind, m.from_email, m.subject, m.snippet, m.received_at, m.read_at, ${TEST_FLAG} AS is_test,
+    pool.query<{ id: string; kind: string; from_email: string; subject: string; snippet: string; body_clean: string | null; received_at: Date; read_at: Date | null; is_test: boolean; intent: string | null; draft_status: string | null }>(
+      `SELECT m.id, m.kind, m.from_email, m.subject, m.snippet, m.body_clean, m.received_at, m.read_at, ${TEST_FLAG} AS is_test,
               m.intent, d.review_status AS draft_status
          FROM inbox_messages m
          LEFT JOIN inbox_drafts d ON d.inbox_message_id = m.id
@@ -100,6 +102,7 @@ export async function companyTimeline(pool: pg.Pool, companyId: string): Promise
     from_email: row.from_email,
     subject: row.subject,
     snippet: row.snippet,
+    body: row.body_clean,
     read_at: row.read_at,
     is_test: row.is_test,
     deletable: true,
@@ -116,6 +119,7 @@ export async function companyTimeline(pool: pg.Pool, companyId: string): Promise
       from_email: row.recipient_email,
       subject: null,
       snippet: null,
+      body: null,
       read_at: null,
       is_test: false,
       deletable: false,

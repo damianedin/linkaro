@@ -25,7 +25,7 @@ function fakeTavily(options: FakeOptions = {}) {
       const usage = options.usage ?? { limit: 1000, usage: 10 };
       return Response.json({ key: { usage: usage.usage, limit: usage.limit } });
     }
-    return new Response(JSON.stringify({ results: options.searchResults ?? [{ url: 'https://talbren.fictional/' }] }), {
+    return new Response(JSON.stringify({ results: options.searchResults ?? [{ url: 'https://vexbren.fictional/' }] }), {
       status: options.searchStatus ?? 200,
       headers: { 'Content-Type': 'application/json' },
     });

@@ -32,11 +32,11 @@ test('numer Companies House musi mieć 6–8 znaków alfanumerycznych', () => {
 });
 
 test('toHttpUrl dodaje https tylko przy braku schematu i odrzuca inne protokoły', () => {
-  assert.equal(toHttpUrl('talbren.fictional'), 'https://talbren.fictional/');
-  assert.equal(toHttpUrl('http://talbren.fictional/a'), 'http://talbren.fictional/a');
-  assert.equal(toHttpUrl('http://www.https//www.talbren.fictional/'), null);
-  assert.equal(toHttpUrl('www.https//www.talbren.fictional/'), null);
-  assert.equal(toHttpUrl('ftp://talbren.fictional'), null);
+  assert.equal(toHttpUrl('vexbren.fictional'), 'https://vexbren.fictional/');
+  assert.equal(toHttpUrl('http://vexbren.fictional/a'), 'http://vexbren.fictional/a');
+  assert.equal(toHttpUrl('http://www.https//www.vexbren.fictional/'), null);
+  assert.equal(toHttpUrl('www.https//www.vexbren.fictional/'), null);
+  assert.equal(toHttpUrl('ftp://vexbren.fictional'), null);
   assert.equal(toHttpUrl('not a url'), null);
 });
 
@@ -138,11 +138,11 @@ test('pewny duplikat ma werdykt confirmed i jest pierwszy na liście', async () 
 });
 
 test('e-mail z domeny publicznej nie jest traktowany jako wspólna domena firmy', async () => {
-  const body = manualCompanyBody.parse({ name: 'Jan Kowalski Cleaning', email: 'user64@gmail.com' });
+  const body = manualCompanyBody.parse({ name: 'Jan Kowalski Cleaning', email: 'user65@gmail.com' });
   const { db, params } = duplicatePool([]);
   await findManualDuplicates(db, body);
   assert.equal(params[0]?.[2], null, 'gmail.com nie jest domeną firmy');
-  assert.equal(params[0]?.[1], 'user64@gmail.com');
+  assert.equal(params[0]?.[1], 'user65@gmail.com');
 });
 
 test('zwracany powód dopasowania odpowiada regule, która trafiła', async () => {

@@ -101,7 +101,7 @@ test('domena skrótowa bez nazwy na stronie: najwyżej REVIEW', () => {
   assert.ok(result.category === 'REVIEW' || result.category === 'REJECT', result.category);
 });
 
-test('e-mail w innej domenie z tym samym początkiem (user50@vexmir.fictional przy qras.com) nie daje punktu (regresja)', () => {
+test('e-mail w innej domenie z tym samym początkiem (user51@vexmir.fictional przy qras.com) nie daje punktu (regresja)', () => {
   const company: ScoringCompany = { name: 'QUILL ROWAN ARCHITECTS STUDIOS LTD', companyNumber: 'SC900019', postcode: 'EH6 6QU', city: 'Edinburgh' };
   const other = score(company, 'qras.com', [{ url: 'https://qras.com/', html: html('<p>mail <a href="mailto:info@vexmir.fictional">info@vexmir.fictional</a></p>') }]);
   assert.ok(!other.signals.some((s) => s.code === 'email_on_domain'));
@@ -110,7 +110,7 @@ test('e-mail w innej domenie z tym samym początkiem (user50@vexmir.fictional pr
 });
 
 test('błędne adresy są pomijane bez wyjątku: javascript:, mailto:, ftp:, śmieci', async () => {
-  for (const raw of ['javascript:alert(1)', 'mailto:user19@treybren.fictional', 'ftp://files.example.com', 'http://', '']) assert.equal(hostOf(raw), null, raw);
+  for (const raw of ['javascript:alert(1)', 'mailto:user20@treybren.fictional', 'ftp://files.example.com', 'http://', '']) assert.equal(hostOf(raw), null, raw);
   const calls: string[] = [];
   const result = await resolveSite(
     { company: ZONE, subjectId: 's', knownUrls: ['javascript:alert(1)', 'mailto:x@y.z', ''], allowPaidSearch: false },
@@ -320,8 +320,8 @@ integration('PostgreSQL: migracje 018–020 uruchomione dwukrotnie w jednej tran
       await client.query('ROLLBACK TO SAVEPOINT s');
     };
     await rejects('not an email', /business_claims_claimant_email_check/);
-    await insert('user46@talbren.fictional');
-    await rejects('user57@talbren.fictional', /business_claims_one_active/);
+    await insert('user47@vexbren.fictional');
+    await rejects('user58@vexbren.fictional', /business_claims_one_active/);
     await client.query('SAVEPOINT s');
     await assert.rejects(client.query(`UPDATE business_claims SET status = 'approved' WHERE company_id = $1`, [company]), /business_claims_decision/);
     await client.query('ROLLBACK TO SAVEPOINT s');

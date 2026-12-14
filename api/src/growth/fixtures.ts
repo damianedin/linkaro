@@ -84,7 +84,7 @@ export const NEIL_NISBET: GoldenCase = {
   pages: [
     {
       url: 'https://www.cormirtalmir.com/',
-      html: html('<h1>WELCOME TO CORMIR TALMIR &amp; CO</h1><p>Established in 1991, cormir talmir &amp; Co. is a small firm of chartered accountants based in Edinburgh.</p><p>Neil Talmir Managing Director</p><p>cormir talmir &amp; Co, Thain House, 226 Queensferry Road, Edinburgh, UK user53@cormirtalmir.com 01632-960-002</p>'),
+      html: html('<h1>WELCOME TO CORMIR TALMIR &amp; CO</h1><p>Established in 1991, cormir talmir &amp; Co. is a small firm of chartered accountants based in Edinburgh.</p><p>Neil Talmir Managing Director</p><p>cormir talmir &amp; Co, Thain House, 226 Queensferry Road, Edinburgh, UK user54@cormirtalmir.com 01632-960-002</p>'),
     },
   ],
   manualTruth: 'owned',

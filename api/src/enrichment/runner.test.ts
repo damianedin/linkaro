@@ -14,7 +14,7 @@ test('claim query only selects Companies House and manual companies (never fixtu
 const HOME = `<html><body><h1>zanbren Ltd</h1><p>Registered No SC900001, Glasgow G1 1AA</p>
   <a href="/contact">Contact</a></body></html>`;
 const CONTACT = `<html><body><a href="mailto:info@zanbren.co.uk">info</a>
-  <p>Jane Doe: user42.user42@zanbren.co.uk</p><p>design: user15@quilbren.fictional</p></body></html>`;
+  <p>Jane Doe: user43.user43@zanbren.co.uk</p><p>design: user16@quilbren.fictional</p></body></html>`;
 
 /** Fałszywy klient pg: rozpoznaje zapytania po fragmencie SQL i zapamiętuje parametry. */
 function fakePool(company: Record<string, unknown>) {
@@ -87,7 +87,7 @@ test('confirmed site z wyszukiwarki: stores website, emails with source, and set
   assert.ok(update, 'company update executed');
   assert.ok(update.params.includes('info@zanbren.co.uk'), 'general mailbox chosen');
   assert.ok(update.params.includes('confirmed'));
-  assert.ok(!update.params.includes('user15@quilbren.fictional'), 'third-party address never stored');
+  assert.ok(!update.params.includes('user16@quilbren.fictional'), 'third-party address never stored');
   assert.ok(calls.some((c) => c.sql.includes('INSERT INTO company_websites')));
   assert.ok(calls.some((c) => c.sql.includes('INSERT INTO company_contact_history')));
   assert.ok(calls.some((c) => c.sql.includes('BEGIN')) && calls.some((c) => c.sql.includes('COMMIT')));

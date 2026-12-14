@@ -8,7 +8,7 @@ const signals = {
 };
 const proposal = {
   identity_key: 'ch:SC900001', company_id: null, candidate_id: null, display_name: 'Test Ltd', ch_number: 'SC900001',
-  website: 'https://talbren.fictional/', facebook: null, presence_class: 'website_only' as const, signals,
+  website: 'https://vexbren.fictional/', facebook: null, presence_class: 'website_only' as const, signals,
   audit: { firm_id: 'f1', audit_id: 1, score: 40, grade: 'D', date: '2026-12-10', status: 'ok' }, sources: ['tidyrow:audit'],
 };
 

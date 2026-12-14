@@ -6,8 +6,9 @@ import pg from 'pg';
 import type { FetchResult, PageFetcher } from '../enrichment/fetcher.js';
 import { registerAutomationRoutes } from './automation-routes.js';
 import type { InboundMail } from './inbox-classify.js';
-import { approveDraft } from './inbox-view.js';
-import { processInboundMail } from './inbox-service.js';
+import { approveDraft, companyTimeline } from './inbox-view.js';
+import { inboundMailSchema, processInboundMail } from './inbox-service.js';
+import { cleanupExpiredInboxContent } from './inbox-retention.js';
 import { findReply, ownerAlertNotice } from './reply-notice.js';
 import { followupDueSql } from './send-service.js';
 import { suppressContact } from './suppression.js';
@@ -317,6 +318,167 @@ t('widoki: NIE KONTAKTOWAĆ = wypis/skarga; WSTRZYMANE RĘCZNIE = tylko blokada 
     assert.equal(await inView(doNotContactSql, hold.id), false, 'blokada ręczna nie trafia do NIE KONTAKTOWAĆ');
     assert.equal(await inView(manualHoldSql, hold.id), true);
     assert.equal(await followupDue(db, hold.id), false, 'blokada ręczna nadal blokuje wysyłkę');
+  } finally {
+    await db.end();
+  }
+});
+
+const bodyOf = async (db: pg.Pool, messageId: string): Promise<{ body_clean: string | null; snippet: string | null } | null> =>
+  (await db.query<{ body_clean: string | null; snippet: string | null }>('SELECT body_clean, snippet FROM inbox_messages WHERE message_id = $1', [messageId])).rows[0] ?? null;
+
+t('pełna treść: długi mail zapisany w całości, cytat poza treścią, podgląd to początek', async () => {
+  const db = pool();
+  try {
+    const c = await company(db, 'longbody');
+    const sentId = await ourSend(db, c.id, c.email, 2);
+    const long = Array.from({ length: 30 }, () => 'We would like to understand the next step and the timing for a new website.').join(' ').trim();
+    const m = replyFrom(c.email, `${long}\n\nOn Tue, 8 Dec 2026 at 10:00, LINKARO <info@linkaro.co.uk> wrote:\n> our earlier offer`, sentId);
+    await processInboundMail(db, m, fetcherWith(null));
+    const row = await bodyOf(db, m.messageId);
+    assert.ok(long.length > 600, 'test musi objąć treść dłuższą niż podgląd');
+    assert.equal(row?.body_clean, long, 'pełna czysta treść bez cytatu');
+    assert.equal(row?.snippet, long.slice(0, 600), 'podgląd to początek treści klienta');
+    const entry = (await companyTimeline(db, c.id)).timeline.find((e) => e.type === 'incoming' && e.body === long);
+    assert.ok(entry, 'oś czasu zwraca pełną treść, nie tylko podgląd');
+  } finally {
+    await db.end();
+  }
+});
+
+t('HTML bez zwykłego tekstu: treść z HTML trafia do body_clean bez skryptu i cytatu', async () => {
+  const db = pool();
+  try {
+    const c = await company(db, 'htmlbody');
+    const sentId = await ourSend(db, c.id, c.email, 2);
+    const messageId = `<in-html-${run}-${++seq}@e2e.example>`;
+    const mail = inboundMailSchema.parse({
+      messageId,
+      from: c.email,
+      subject: 'Re: LINKARO website',
+      html: '<html><body><script>steal()</script><p>Yes, we want a call on Monday.</p><blockquote>our old offer</blockquote></body></html>',
+      inReplyTo: sentId,
+      references: sentId,
+    });
+    await processInboundMail(db, mail, fetcherWith(null));
+    assert.equal((await bodyOf(db, messageId))?.body_clean, 'Yes, we want a call on Monday.');
+  } finally {
+    await db.end();
+  }
+});
+
+t('odbicie nie zapisuje treści klienta; wypis zapisuje jego własne słowa', async () => {
+  const db = pool();
+  try {
+    const b = await company(db, 'bouncebody');
+    await ourSend(db, b.id, b.email, 2);
+    const bounceId = `<bounce-${run}-${++seq}@e2e.example>`;
+    const bounce = await processInboundMail(
+      db,
+      {
+        messageId: bounceId,
+        from: 'MAILER-DAEMON@mx.example',
+        subject: 'Undelivered Mail Returned to Sender',
+        text: `Final-Recipient: rfc822; ${b.email}\nAction: failed\nStatus: 5.1.1\nDiagnostic-Code: smtp; 550 5.1.1 user unknown`,
+        inReplyTo: null,
+        references: null,
+        autoSubmitted: null,
+      },
+      fetcherWith(null),
+    );
+    assert.equal(bounce.result, 'bounce');
+    assert.equal((await bodyOf(db, bounceId))?.body_clean ?? null, null, 'treść odbicia nie jest treścią klienta');
+    const u = await company(db, 'unsubbody');
+    const sentU = await ourSend(db, u.id, u.email, 2);
+    const unsub = replyFrom(u.email, 'Please remove us from your list.', sentU);
+    await processInboundMail(db, unsub, fetcherWith(null));
+    assert.equal((await bodyOf(db, unsub.messageId))?.body_clean, 'Please remove us from your list.');
+  } finally {
+    await db.end();
+  }
+});
+
+t('internal_test: treść właściciela zapisana, wiadomość oznaczona TEST', async () => {
+  const db = pool();
+  try {
+    const o = await company(db, 'owntest');
+    await suppressContact(db, { email: o.email, companyId: o.id, reason: 'internal_test' });
+    const sentId = await ourSend(db, o.id, o.email, 2);
+    const m = replyFrom(o.email, 'test powiadomienia', sentId);
+    await processInboundMail(db, m, fetcherWith(null));
+    assert.equal((await bodyOf(db, m.messageId))?.body_clean, 'test powiadomienia');
+    const entry = (await companyTimeline(db, o.id)).timeline.find((e) => e.type === 'incoming' && e.body === 'test powiadomienia');
+    assert.equal(entry?.is_test, true);
+  } finally {
+    await db.end();
+  }
+});
+
+t('retencja 12 miesięcy: treść i podgląd znikają, fakty zostają (wypis AIX, odbicie, internal_test), drugi przebieg nic nie zmienia', async () => {
+  const db = pool();
+  try {
+    const aix = await company(db, 'retaix');
+    await suppressContact(db, { email: aix.email, companyId: aix.id, reason: 'unsubscribed' });
+    const sentAix = await ourSend(db, aix.id, aix.email, 2);
+    const unsub = replyFrom(aix.email, 'Please remove us from your list.', sentAix);
+    await processInboundMail(db, unsub, fetcherWith(null));
+    await db.query("UPDATE inbox_messages SET received_at = now() - interval '13 months' WHERE message_id = $1", [unsub.messageId]);
+
+    const bounced = await company(db, 'retbounce');
+    await ourSend(db, bounced.id, bounced.email, 2);
+    const bounceId = `<bounce-ret-${run}-${++seq}@e2e.example>`;
+    await processInboundMail(
+      db,
+      {
+        messageId: bounceId,
+        from: 'MAILER-DAEMON@mx.example',
+        subject: 'Undelivered Mail Returned to Sender',
+        text: `Final-Recipient: rfc822; ${bounced.email}\nAction: failed\nStatus: 5.1.1\nDiagnostic-Code: smtp; 550 5.1.1 user unknown`,
+        inReplyTo: null,
+        references: null,
+        autoSubmitted: null,
+      },
+      fetcherWith(null),
+    );
+    await db.query("UPDATE inbox_messages SET received_at = now() - interval '13 months' WHERE message_id = $1", [bounceId]);
+
+    const owner = await company(db, 'retowner');
+    await suppressContact(db, { email: owner.email, companyId: owner.id, reason: 'internal_test' });
+    const sentOwner = await ourSend(db, owner.id, owner.email, 2);
+    const ownerMail = replyFrom(owner.email, 'test starej wiadomości', sentOwner);
+    await processInboundMail(db, ownerMail, fetcherWith(null));
+    await db.query("UPDATE inbox_messages SET received_at = now() - interval '13 months' WHERE message_id = $1", [ownerMail.messageId]);
+
+    const fresh = await company(db, 'retfresh');
+    const sentFresh = await ourSend(db, fresh.id, fresh.email, 2);
+    const freshMail = replyFrom(fresh.email, 'Interested, please call me.', sentFresh);
+    await processInboundMail(db, freshMail, fetcherWith(null));
+
+    const cleaned = await cleanupExpiredInboxContent(db);
+    assert.ok(cleaned >= 3, 'co najmniej trzy stare wiadomości wyczyszczone');
+
+    const row = async (id: string) =>
+      (await db.query<{ kind: string; company_id: string | null; body_clean: string | null; snippet: string | null }>(
+        'SELECT kind, company_id, body_clean, snippet FROM inbox_messages WHERE message_id = $1',
+        [id],
+      )).rows[0];
+    const oldUnsub = await row(unsub.messageId);
+    assert.equal(oldUnsub?.body_clean, null);
+    assert.equal(oldUnsub?.snippet, null);
+    assert.equal(oldUnsub?.kind, 'unsubscribe', 'rodzaj wiadomości zostaje');
+    assert.equal(oldUnsub?.company_id, aix.id, 'powiązanie z firmą zostaje');
+    assert.equal((await row(bounceId))?.kind, 'bounce');
+    assert.equal((await row(bounceId))?.company_id, bounced.id, 'odbicie zostaje powiązane z firmą');
+    assert.equal((await row(ownerMail.messageId))?.body_clean, null);
+    assert.equal((await row(freshMail.messageId))?.body_clean, 'Interested, please call me.', 'świeża treść zostaje');
+
+    const sup = async (email: string, reason: string) =>
+      (await db.query<{ n: number }>('SELECT count(*)::int AS n FROM contact_suppressions WHERE email_norm = $1 AND reason = $2', [email, reason])).rows[0]?.n ?? 0;
+    assert.equal(await sup(aix.email, 'unsubscribed'), 1, 'wypis AIX zostaje');
+    assert.equal((await db.query<{ hit: boolean }>(`SELECT ${doNotContactSql('c.')} AS hit FROM companies c WHERE c.id = $1`, [aix.id])).rows[0]?.hit, true, 'AIX nadal NIE KONTAKTOWAĆ');
+    assert.equal(await sup(bounced.email, 'bounce'), 1, 'fakt zwrotu zostaje');
+    assert.equal(await sup(owner.email, 'internal_test'), 1, 'oznaczenie testowe zostaje');
+
+    assert.equal(await cleanupExpiredInboxContent(db), 0, 'drugi przebieg nic nie zmienia (idempotencja)');
   } finally {
     await db.end();
   }

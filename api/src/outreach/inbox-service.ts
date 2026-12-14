@@ -1,6 +1,6 @@
 import type pg from 'pg';
 import { z } from 'zod';
-import { classifyMail, type Classification, type InboundMail } from './inbox-classify.js';
+import { CUSTOMER_CONTENT_LIMIT, SNIPPET_LIMIT, classifyMail, htmlToText, type Classification, type InboundMail } from './inbox-classify.js';
 import { classifyIntent, type Intent } from './inbox-intent.js';
 import { isDraftIntent } from './inbox-response.js';
 import { PoliteFetcher, type PageFetcher } from '../enrichment/fetcher.js';
@@ -11,16 +11,22 @@ const header = z.string().max(5000).nullish();
 const ABOUT_US = /(^\s*unsubscribe\b|linkaro|get found by local customers)/i;
 /** Nieprzypisane odpowiedzi to tylko wiadomości będące odpowiedzią (Re/AW/SV); reszta poczty nie jest zapisywana. */
 const REPLY_SUBJECT = /^\s*(re|aw|sv)\s*:/i;
+/** Rodzaje, dla których zapisujemy czystą treść klienta. Odbicia i autoodpowiedzi nie są jego słowami. */
+const CONTENT_KINDS: ReadonlySet<Classification['kind']> = new Set(['reply', 'unsubscribe']);
 
-export const inboundMailSchema = z.object({
-  messageId: z.string().trim().min(1).max(300),
-  from: z.string().trim().toLowerCase().min(3).max(320),
-  subject: z.string().max(2000).default(''),
-  text: z.string().max(200_000).default(''),
-  inReplyTo: header,
-  references: header,
-  autoSubmitted: header,
-});
+/** Mail z n8n: `text` to zwykły tekst; gdy go brakuje, treść wyciągamy z `html` (bez skryptów i cytatów). */
+export const inboundMailSchema = z
+  .object({
+    messageId: z.string().trim().min(1).max(300),
+    from: z.string().trim().toLowerCase().min(3).max(320),
+    subject: z.string().max(2000).default(''),
+    text: z.string().max(200_000).default(''),
+    html: z.string().max(400_000).nullish(),
+    inReplyTo: header,
+    references: header,
+    autoSubmitted: header,
+  })
+  .transform(({ html, text, ...rest }) => ({ ...rest, text: text.trim() ? text : htmlToText(html ?? '') }));
 
 /** Intencje, po których firma wypada z sekwencji (follow-up), bez ruszania suppression. */
 const CLOSING_REASON: Partial<Record<Intent, 'not_interested' | 'has_website' | 'do_not_contact'>> = {
@@ -109,9 +115,18 @@ export async function processInboundMail(
     // Intencja liczy się z pełnej treści odpowiedzi; sama nie zmienia blokad (DO_NOT_CONTACT wynika z wypisu).
     const intent: Intent = classifyIntent({ kind: found.kind, ownText: found.ownText });
     const inserted = await client.query(
-      `INSERT INTO inbox_messages (message_id, company_id, kind, from_email, subject, snippet, intent)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT (message_id) DO NOTHING RETURNING id`,
-      [mail.messageId, company?.id ?? null, kind, mail.from, mail.subject.slice(0, 300), found.ownText.slice(0, 600), intent],
+      `INSERT INTO inbox_messages (message_id, company_id, kind, from_email, subject, snippet, body_clean, intent)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) ON CONFLICT (message_id) DO NOTHING RETURNING id`,
+      [
+        mail.messageId,
+        company?.id ?? null,
+        kind,
+        mail.from,
+        mail.subject.slice(0, 300),
+        found.ownText.slice(0, SNIPPET_LIMIT),
+        CONTENT_KINDS.has(found.kind) ? found.ownText.slice(0, CUSTOMER_CONTENT_LIMIT) : null,
+        intent,
+      ],
     );
     if ((inserted.rowCount ?? 0) === 0) {
       await client.query('COMMIT');

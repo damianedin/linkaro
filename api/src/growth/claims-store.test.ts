@@ -32,7 +32,7 @@ integration('email-domain claim: code flow, human approval, owner updates applie
   const pool = new pg.Pool({ connectionString: url, max: 2 });
   try {
     await withCompany(pool, 3, async (company) => {
-      await assert.rejects(submitClaim(pool, { companyId: company.id, name: 'Jane Smith', email: 'user48@gmail.com', method: 'email_domain' }), ClaimError);
+      await assert.rejects(submitClaim(pool, { companyId: company.id, name: 'Jane Smith', email: 'user49@gmail.com', method: 'email_domain' }), ClaimError);
       const claimId = await submitClaim(pool, { companyId: company.id, name: 'Jane Smith', email: `jane@${company.domain}`, method: 'email_domain' });
       await assert.rejects(submitClaim(pool, { companyId: company.id, name: 'John Smith', email: `john@${company.domain}`, method: 'email_domain' }), /business_claims_one_active/);
 
@@ -67,7 +67,7 @@ integration('officer claim: name must match an active director; rejected claim i
   const pool = new pg.Pool({ connectionString: url, max: 2 });
   try {
     await withCompany(pool, 4, async (company) => {
-      const claimId = await submitClaim(pool, { companyId: company.id, name: 'Jane Smith', email: 'user48@gmail.com', method: 'companies_house_officer' });
+      const claimId = await submitClaim(pool, { companyId: company.id, name: 'Jane Smith', email: 'user49@gmail.com', method: 'companies_house_officer' });
       await assert.rejects(startEmailVerification(pool, claimId, NOW), ClaimError);
       assert.equal(await verifyByOfficer(pool, claimId, ['DOE, John']), false);
       assert.equal(await verifyByOfficer(pool, claimId, ['SMITH, Jane Mary']), true);

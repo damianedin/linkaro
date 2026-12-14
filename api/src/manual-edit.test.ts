@@ -18,7 +18,7 @@ function fakePool(): { pool: pg.Pool; calls: Array<{ sql: string; params: unknow
     if (sql.includes('to_regclass')) return { rows: [{ t: 'company_manual_edits' }], rowCount: 1 };
     if (sql.includes('FROM companies c WHERE id = $1 FOR UPDATE')) {
       return params[0] === TARGET
-        ? { rows: [{ source_code: 'companies_house', domain: null, email: 'user65@mirvex.fictional', phone: null, website: null, facebook_url: null, city: null, postcode: null, trading_name: null, instagram_url: null, address_line: null }], rowCount: 1 }
+        ? { rows: [{ source_code: 'companies_house', domain: null, email: 'user66@mirvex.fictional', phone: null, website: null, facebook_url: null, city: null, postcode: null, trading_name: null, instagram_url: null, address_line: null }], rowCount: 1 }
         : { rows: [], rowCount: 0 };
     }
     return { rows: [], rowCount: 1 };

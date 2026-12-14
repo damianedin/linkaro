@@ -37,13 +37,66 @@ const OPT_OUT = /(\bunsubscribe\b|\bremove (me|us|my|our)\b|\bstop (emailing|con
 /** Początek cytatu: od tego miejsca tekst nie jest już słowami nadawcy. */
 const QUOTE_START = /^(\s*>|On .{0,200}wrote:|-{2,}\s*Original Message|_{8,}|From: |Sent from my |LINKARO is a UK business directory|Your business details come from|Unsubscribe from future invitations)/i;
 
-export function ownText(text: string): string {
-  const lines: string[] = [];
-  for (const line of text.replace(/\r\n?/g, '\n').split('\n')) {
-    if (QUOTE_START.test(line)) break;
-    lines.push(line);
+/** Górny limit czystej treści klienta (znaki). Zgodny z ograniczeniem kolumny body_clean. */
+export const CUSTOMER_CONTENT_LIMIT = 20_000;
+/** Długość podglądu (snippet) pokazywanego na liście; pełna treść jest w body_clean. */
+export const SNIPPET_LIMIT = 600;
+
+const POLISH_QUOTE_LINE = /^W dniu .{0,200}napisa[łl]/i;
+const SIGNATURE_DELIMITER = /^--\s*$/;
+const SUBJECT_ECHO_LINE = /^\s*(subject|temat)\s*:/i;
+const OPENING_ON_LINE = /^On .{0,200}$/i;
+const WROTE_LINE = /wrote:\s*$/i;
+
+const normalizeSubject = (subject: string): string => subject.replace(/^\s*((re|aw|sv|fw|fwd)\s*:\s*)+/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Czy linia zaczyna cytat. „On …” bywa złamane na dwie linie: wtedy kluczem jest „wrote:” w następnej. */
+function startsQuote(line: string, next: string | undefined): boolean {
+  if (QUOTE_START.test(line) || POLISH_QUOTE_LINE.test(line.trim())) return true;
+  return OPENING_ON_LINE.test(line.trim()) && WROTE_LINE.test(next ?? '');
+}
+
+/**
+ * Czysta treść nadawcy: tekst przed cytatem naszej wiadomości, stopką i separatorem podpisu,
+ * bez linii z echem tematu. Zwraca to, co klient napisał, do limitu CUSTOMER_CONTENT_LIMIT.
+ */
+export function ownText(text: string, subject = ''): string {
+  const lines = text.replace(/\r\n?/g, '\n').split('\n');
+  const topic = normalizeSubject(subject);
+  const kept: string[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i] ?? '';
+    if (startsQuote(line, lines[i + 1])) break;
+    if (SIGNATURE_DELIMITER.test(line)) break;
+    if (SUBJECT_ECHO_LINE.test(line)) continue;
+    if (topic.length > 3 && normalizeSubject(line) === topic) continue;
+    kept.push(line);
   }
-  return lines.join('\n').trim().slice(0, 2000);
+  return kept.join('\n').trim().slice(0, CUSTOMER_CONTENT_LIMIT);
+}
+
+const NAMED_ENTITIES: Record<string, string> = { nbsp: ' ', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, body: string) => {
+      if (body[0] === '#') {
+        const code = body[1]?.toLowerCase() === 'x' ? parseInt(body.slice(2), 16) : parseInt(body.slice(1), 10);
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+      }
+      return NAMED_ENTITIES[body.toLowerCase()] ?? whole;
+    })
+    .replace(/&amp;/gi, '&');
+}
+
+/** Zamienia HTML na zwykły tekst: bez skryptów, stylów i cytatów (blockquote), z podziałem na linie. */
+export function htmlToText(html: string): string {
+  const withoutBlocks = html
+    .replace(/<(script|style|head|blockquote)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/(p|h[1-6])\s*>/gi, '\n\n')
+    .replace(/<\/(div|li|tr)\s*>/gi, '\n');
+  return decodeEntities(withoutBlocks.replace(/<[^>]+>/g, ''));
 }
 
 function failedRecipientsOf(text: string): string[] {
@@ -63,7 +116,7 @@ function failedRecipientsOf(text: string): string[] {
 }
 
 export function classifyMail(mail: InboundMail): Classification {
-  const own = ownText(mail.text);
+  const own = ownText(mail.text, mail.subject);
   const referencedIds = [...`${mail.inReplyTo ?? ''} ${mail.references ?? ''}`.matchAll(/<[^<>\s]+>/g)].map((m) => m[0]);
   const base = { token: null, failedRecipients: [] as string[], referencedIds, ownText: own };
 

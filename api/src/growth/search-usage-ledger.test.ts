@@ -6,7 +6,7 @@ import { SearchHaltedError } from '../enrichment/search.js';
 import { hashQuery, InMemorySearchUsageLedger, PgSearchUsageLedger, usageMonth } from './search-usage-ledger.js';
 
 const NOW = () => new Date('2026-12-10T03:00:00Z');
-const okFetch = (async () => new Response(JSON.stringify({ web: { results: [{ url: 'https://talbren.fictional/' }] } }), { status: 200 })) as unknown as typeof fetch;
+const okFetch = (async () => new Response(JSON.stringify({ web: { results: [{ url: 'https://vexbren.fictional/' }] } }), { status: 200 })) as unknown as typeof fetch;
 const statusFetch = (status: number) => (async () => new Response('{}', { status })) as unknown as typeof fetch;
 
 function brave(ledger: InMemorySearchUsageLedger | PgSearchUsageLedger, fetchImpl: typeof fetch = okFetch, monthlyLimit = 3) {

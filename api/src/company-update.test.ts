@@ -29,15 +29,15 @@ test('email, website, postcode and company number are normalised like on create'
   const values = toCompanyUpdateValues(
     companyUpdateBody.parse({
       ...base,
-      email: 'sales@mirbren.fictional',
-      website: 'mirbren.fictional',
+      email: 'sales@talbren.fictional',
+      website: 'talbren.fictional',
       postcode: 'ec1a1bb',
       company_number: 'sc900001',
     }),
   );
-  assert.equal(values.email, 'sales@mirbren.fictional');
-  assert.equal(values.website, 'https://mirbren.fictional/');
-  assert.equal(values.domain, 'mirbren.fictional');
+  assert.equal(values.email, 'sales@talbren.fictional');
+  assert.equal(values.website, 'https://talbren.fictional/');
+  assert.equal(values.domain, 'talbren.fictional');
   assert.equal(values.postcode, 'EC1A1BB');
   assert.equal(values.postcodeOutward, 'EC1A');
   assert.equal(values.companyNumber, 'SC900001');
@@ -62,20 +62,20 @@ test('Strona FB: brak pola = bez zmian, pusty ciąg = usuń, adres zapisywany ka
     toCompanyUpdateValues(companyUpdateBody.parse({ ...base, facebook_url: 'facebook.com/AceDecorators/' })).facebookUrl,
     'https://www.facebook.com/AceDecorators',
   );
-  assert.equal(companyUpdateBody.safeParse({ ...base, facebook_url: 'https://mirbren.fictional' }).success, false);
+  assert.equal(companyUpdateBody.safeParse({ ...base, facebook_url: 'https://talbren.fictional' }).success, false);
 });
 
 test('stary błędny adres nie blokuje edycji; nowy błędny jest odrzucany', () => {
-  const stored = 'http://www.https//www.talbren.fictional/';
+  const stored = 'http://www.https//www.vexbren.fictional/';
   assert.equal(websiteRejected(stored, stored), false);
-  assert.equal(websiteRejected('https://www.talbren.fictional', stored), false);
-  assert.equal(websiteRejected('www.https//www.talbren.fictional', stored), true);
+  assert.equal(websiteRejected('https://www.vexbren.fictional', stored), false);
+  assert.equal(websiteRejected('www.https//www.vexbren.fictional', stored), true);
   assert.equal(websiteRejected(null, stored), false);
 });
 
 test('poprawka błędnego adresu w Company 360: tylko strona, status do weryfikacji', () => {
   const current = Object.fromEntries(MANUAL_FIELDS.map((field) => [field, null])) as Parameters<typeof planManualEdit>[0];
-  const plan = planManualEdit({ ...current, website: 'http://www.https//www.talbren.fictional/', domain: null }, { website: 'https://www.talbren.fictional' }, undefined, 'test');
+  const plan = planManualEdit({ ...current, website: 'http://www.https//www.vexbren.fictional/', domain: null }, { website: 'https://www.vexbren.fictional' }, undefined, 'test');
   assert.deepEqual(plan.changes.map((change) => change.field), ['website']);
   assert.ok(plan.sets.some(([column, value]) => column === 'website_status' && value === 'unknown'));
 });

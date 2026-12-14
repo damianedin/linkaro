@@ -58,7 +58,7 @@ Kroki (wykonać dopiero po zgodzie):
 
 - Obecność adresu na stronie **nie jest zgodą** na marketing. PECR (reg. 22) i UK GDPR (podstawa prawna, przejrzystość,
   sprzeciw) są oceniane osobno, przed jakąkolwiek wysyłką. Ten kod niczego nie wysyła.
-- Adresy imienne (np. `user86.user86@vornvex.fictional`) są oznaczane jako `personal` i traktowane jako dane osobowe.
+- Adresy imienne (np. `user87.user87@vornvex.fictional`) są oznaczane jako `personal` i traktowane jako dane osobowe.
 - Adresy ogólne (`info@`, `sales@`, …) są oznaczane jako `general`; i tak wymagają przeglądu (`needs_review`).
 - `LEGAL_RULES_APPROVED` pozostaje `false`. Dopóki nie jest `true`, `contactBlockReason` zwraca `legal_rules_not_approved`.
 - Robots.txt jest respektowany. Błąd dostępu do robots.txt (403, 5xx, timeout) = zakaz dla tego originu.

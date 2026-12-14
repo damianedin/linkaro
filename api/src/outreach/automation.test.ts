@@ -32,7 +32,7 @@ test('rejestracje: po adresie, po domenie firmowej, nigdy po domenie darmowej sk
     [
       { id: 'a', email: 'info@dunbren.fictional' },
       { id: 'b', email: 'sales@quilvex.fictional' },
-      { id: 'c', email: 'user64@gmail.com' },
+      { id: 'c', email: 'user65@gmail.com' },
       { id: 'd', email: 'info@vornval.fictional' },
     ],
     { emails: [sha256('info@dunbren.fictional')], domains: [sha256('quilvex.fictional'), sha256('gmail.com')] },
@@ -51,7 +51,7 @@ test('rejestracje: bez konfiguracji nic nie jest wywoływane', async () => {
 test('powiadomienie o odpowiedzi: temat w jednej linii, akapity w treści, bez znaków sterujących', () => {
   const notice = renderReplyNotice({
     company: 'Acme\r\nBcc: x@y.z Ltd',
-    from: 'user8@mirbren.fictional',
+    from: 'user9@talbren.fictional',
     subject: '',
     snippet: 'Hello\r\n\r\nthere\u0007',
   });

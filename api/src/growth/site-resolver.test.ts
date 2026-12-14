@@ -99,7 +99,7 @@ test('filtr wstępny blokuje Brave; bez blokady Brave jest wołany raz, z kontek
 });
 
 test('bez fetchera i DNS (tryb offline dry-run) nie ma żadnego wywołania sieci', async () => {
-  const result = await resolveSite({ company: REIACH.company, subjectId: 'c6', knownUrls: ['https://vexbren.fictional'], allowPaidSearch: false }, {});
+  const result = await resolveSite({ company: REIACH.company, subjectId: 'c6', knownUrls: ['https://rosbren.fictional'], allowPaidSearch: false }, {});
   assert.equal(result.best, null);
   assert.ok(result.skipped.includes('known:no_fetcher'));
 });

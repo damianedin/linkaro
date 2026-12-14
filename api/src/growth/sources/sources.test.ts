@@ -80,7 +80,7 @@ test('every source maps to the common record format with all fields', () => {
 });
 
 test('splitWebPresence separates website, Facebook and Instagram and ignores non-http schemes', () => {
-  assert.deepEqual(splitWebPresence(['https://fb.com/x', 'instagram.com/y', 'mailto:user19@treybren.fictional', 'https://brenvex.fictional']), {
+  assert.deepEqual(splitWebPresence(['https://fb.com/x', 'instagram.com/y', 'mailto:user20@treybren.fictional', 'https://brenvex.fictional']), {
     website: 'https://brenvex.fictional', facebook: 'https://fb.com/x', instagram: 'https://instagram.com/y',
   });
 });
@@ -173,7 +173,7 @@ test('merge joins records across sources by CH number, domain and Facebook page;
   const linkaroId = '11111111-1111-4111-8111-111111111111';
   const records = [
     ...mapCompaniesHouse({ items: [{ company_number: '01234567', title: 'VORNTAL LTD', company_status: 'active', address: { postal_code: 'EH1 2BB', locality: 'Edinburgh' } }] }, NOW),
-    mapLinkaroCompany({ id: linkaroId, name: 'vorntal Ltd', company_number: '01234567', website: 'https://www.vorntal.fictional', email: 'user62@vorntal.fictional', phone: null, address_line: null, postcode: 'EH1 2BB', city: 'Edinburgh', website_status: 'confirmed' }, NOW),
+    mapLinkaroCompany({ id: linkaroId, name: 'vorntal Ltd', company_number: '01234567', website: 'https://www.vorntal.fictional', email: 'user63@vorntal.fictional', phone: null, address_line: null, postcode: 'EH1 2BB', city: 'Edinburgh', website_status: 'confirmed' }, NOW),
     ...mapOverpass({ elements: [{ type: 'way', id: 202, tags: { name: 'vorntal', website: 'https://vorntal.fictional' } }] }, NOW),
     ...mapOverpass({ elements: [{ type: 'node', id: 101, tags: { name: 'Bloom Hair Studio', 'contact:facebook': 'https://www.facebook.com/bloomhairedi', 'addr:postcode': 'EH1 1AA' } }] }, NOW),
     sourceRecord({ source: 'meta', external_id: '9001', trading_name: 'Bloom Hair Studio', facebook: 'https://facebook.com/bloomhairedi/', confidence: 0.7 }, NOW),
@@ -186,7 +186,7 @@ test('merge joins records across sources by CH number, domain and Facebook page;
   const cafe = businesses.find((business) => business.ch_number === '01234567')!;
   assert.deepEqual(cafe.sources, ['companies_house', 'linkaro', 'osm']);
   assert.equal(cafe.legal_name, 'VORNTAL LTD', 'legal name from the register');
-  assert.equal(cafe.email, 'user62@vorntal.fictional');
+  assert.equal(cafe.email, 'user63@vorntal.fictional');
   assert.equal(cafe.presence, 'website_only');
   const bloom = businesses.find((business) => business.trading_name === 'Bloom Hair Studio')!;
   assert.deepEqual(bloom.sources.sort(), ['meta', 'osm']);

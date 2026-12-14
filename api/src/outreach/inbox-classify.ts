@@ -89,14 +89,49 @@ function decodeEntities(text: string): string {
     .replace(/&amp;/gi, '&');
 }
 
+const MAX_HTML_INPUT = 200_000;
+const DROPPED_BLOCK_OPEN = /<(script|style|head|blockquote)\b[^<>]*>/gi;
+const DROPPED_BLOCK_CLOSE = /<\/(script|style|head|blockquote)\s*>/gi;
+
+/**
+ * Usuwa bloki script/style/head/blockquote jednym przejściem po wejściu (czas liniowy).
+ * Niedomknięty blok usuwa tylko swój znacznik otwierający, a treść zostaje.
+ */
+function stripDroppedBlocks(html: string): string {
+  const closes = [...html.matchAll(DROPPED_BLOCK_CLOSE)].map((m) => ({
+    name: (m[1] ?? '').toLowerCase(),
+    start: m.index ?? 0,
+    end: (m.index ?? 0) + m[0].length,
+  }));
+  const cursors = new Map<string, number>();
+  const parts: string[] = [];
+  let pos = 0;
+  for (const open of html.matchAll(DROPPED_BLOCK_OPEN)) {
+    const start = open.index ?? 0;
+    if (start < pos) continue;
+    const openEnd = start + open[0].length;
+    const name = (open[1] ?? '').toLowerCase();
+    let i = cursors.get(name) ?? 0;
+    let close = closes[i];
+    while (close && (close.name !== name || close.start < openEnd)) {
+      i++;
+      close = closes[i];
+    }
+    cursors.set(name, i);
+    parts.push(html.slice(pos, start));
+    pos = close ? close.end : openEnd;
+  }
+  parts.push(html.slice(pos));
+  return parts.join('');
+}
+
 /** Zamienia HTML na zwykły tekst: bez skryptów, stylów i cytatów (blockquote), z podziałem na linie. */
 export function htmlToText(html: string): string {
-  const withoutBlocks = html
-    .replace(/<(script|style|head|blockquote)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
+  const withoutBlocks = stripDroppedBlocks(html.slice(0, MAX_HTML_INPUT))
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|h[1-6])\s*>/gi, '\n\n')
     .replace(/<\/(div|li|tr)\s*>/gi, '\n');
-  return decodeEntities(withoutBlocks.replace(/<[^>]+>/g, ''));
+  return decodeEntities(withoutBlocks.replace(/<[^<>]*>/g, ''));
 }
 
 function failedRecipientsOf(text: string): string[] {

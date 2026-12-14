@@ -19,6 +19,20 @@ test('treść jest przycinana dopiero na limicie czystej treści', () => {
   assert.equal(CUSTOMER_CONTENT_LIMIT, 20_000);
 });
 
+test('htmlToText: usuwa skrypty i style, a treść po nich zostaje', () => {
+  assert.equal(htmlToText('<style>p{}</style><script>x()</script>visible').trim(), 'visible');
+});
+
+test('htmlToText: niedomknięty blok cytatu nie kasuje treści po nim', () => {
+  assert.ok(htmlToText('<p>Hi</p><blockquote>quoted').includes('quoted'));
+});
+
+test('htmlToText: patologiczne wejście działa w czasie liniowym (regresja ReDoS)', () => {
+  const started = Date.now();
+  htmlToText('<script>'.repeat(40_000) + '<'.repeat(100_000) + '<style '.repeat(20_000));
+  assert.ok(Date.now() - started < 1000, 'htmlToText zbyt wolny na patologicznym wejściu');
+});
+
 test('cytat z jedną linią „On … wrote:” jest odcinany', () => {
   const text = 'Yes, call me on Friday.\n\nOn Tue, 8 Dec 2026 at 10:00, LINKARO <info@linkaro.co.uk> wrote:\n> our offer';
   assert.equal(ownText(text, SUBJECT), 'Yes, call me on Friday.');

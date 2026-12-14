@@ -38,7 +38,7 @@ integration('dry-run leaves nothing; apply is idempotent; shared domain never me
   const pool = new pg.Pool({ connectionString: url, max: 2 });
   const [a, b] = [randomUUID(), randomUUID()];
   const domain = `shared-${a.slice(0, 8)}.example`;
-  const input = report([identity(1, 'corros Ltd', a), identity(2, 'Beta Ltd', b)], { uniqueDomains: [{ identityId: 1, domain }] });
+  const input = report([identity(1, 'kelros Ltd', a), identity(2, 'Beta Ltd', b)], { uniqueDomains: [{ identityId: 1, domain }] });
   try {
     const dry = await syncIdentityRegistry(pool, input, { apply: false });
     assert.equal(dry.identitiesCreated, 2);
@@ -50,7 +50,7 @@ integration('dry-run leaves nothing; apply is idempotent; shared domain never me
     assert.deepEqual([again.identitiesCreated, again.identitiesMatched, again.keysAdded, again.proposalsCreated], [0, 2, 0, 0]);
 
     // Druga tożsamość „zgłasza” tę samą domenę: propozycja, nie scalenie.
-    const claim = await syncIdentityRegistry(pool, report([identity(1, 'corros Ltd', a), identity(2, 'Beta Ltd', b)], { uniqueDomains: [{ identityId: 2, domain }] }), { apply: true });
+    const claim = await syncIdentityRegistry(pool, report([identity(1, 'kelros Ltd', a), identity(2, 'Beta Ltd', b)], { uniqueDomains: [{ identityId: 2, domain }] }), { apply: true });
     assert.equal(claim.proposalsCreated, 1);
     assert.equal(claim.keysAdded, 0);
     const owners = await findIdentities(pool, [{ type: 'discovery_candidate_id', value: a }, { type: 'discovery_candidate_id', value: b }]);
@@ -66,9 +66,9 @@ integration('keys pointing at two stored identities create a proposal and add no
   const [a, b] = [randomUUID(), randomUUID()];
   const ch = `ZZ${a.replace(/\D/g, '').padEnd(6, '0').slice(0, 6)}`;
   try {
-    await syncIdentityRegistry(pool, report([identity(1, 'corros Ltd', a), identity(2, 'corros Limited', b, ch)]), { apply: true });
+    await syncIdentityRegistry(pool, report([identity(1, 'kelros Ltd', a), identity(2, 'kelros Limited', b, ch)]), { apply: true });
     // Raport twierdzi, że kandydat A ma numer CH należący do zapisanej tożsamości B.
-    const result = await syncIdentityRegistry(pool, report([identity(1, 'corros Ltd', a, ch)]), { apply: true });
+    const result = await syncIdentityRegistry(pool, report([identity(1, 'kelros Ltd', a, ch)]), { apply: true });
     assert.equal(result.conflicts.length, 1);
     assert.equal(result.proposalsCreated, 1);
     assert.equal(result.keysAdded, 0);

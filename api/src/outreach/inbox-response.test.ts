@@ -11,7 +11,7 @@ test('INTERESTED, pytanie, cena i prośba o rozmowę dają szkic, który przecho
   for (const intent of SALES_INTENTS) {
     const draft = prepareResponse({ intent, subject: SUBJECT });
     assert.ok(draft, `${intent} powinien mieć szkic`);
-    assert.equal(reviewDraft(draft).status, 'READY_FOR_DAMIAN', `${intent}: ${reviewDraft(draft).issues.join('; ')}`);
+    assert.equal(reviewDraft(draft).status, 'READY_FOR_OSKAR', `${intent}: ${reviewDraft(draft).issues.join('; ')}`);
   }
 });
 
@@ -32,7 +32,7 @@ test('HAS_WEBSITE_ALREADY z okazją używa tylko adresu z wiadomości i przechod
   const draft = prepareResponse({ intent: 'HAS_WEBSITE_ALREADY', subject: SUBJECT, opportunity: OPPORTUNITY });
   assert.ok(draft);
   assert.ok(draft.body.includes(new URL(OPPORTUNITY.url).hostname));
-  assert.equal(reviewDraft(draft, [OPPORTUNITY.url]).status, 'READY_FOR_DAMIAN');
+  assert.equal(reviewDraft(draft, [OPPORTUNITY.url]).status, 'READY_FOR_OSKAR');
   assert.equal(reviewDraft(draft).status, 'BLOCKED', 'adres spoza dozwolonej listy musi blokować');
 });
 

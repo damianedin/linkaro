@@ -583,9 +583,9 @@
   }
 
   const DRAFT_STATUS = {
-    READY_FOR_DAMIAN: ['info', 'GOTOWE DLA DAMIANA'],
+    READY_FOR_OSKAR: ['info', 'GOTOWE DLA OSKARA'],
     BLOCKED: ['warn', 'ZABLOKOWANE PRZEZ REVIEW'],
-    NEEDS_DAMIAN: ['warn', 'NEEDS DAMIAN'],
+    NEEDS_OSKAR: ['warn', 'NEEDS OSKAR'],
   };
 
   /** Podgląd szkicu. Tylko odczyt i zatwierdzenie; odpowiedź nie jest wysyłana z tego widoku. */
@@ -609,10 +609,10 @@
     }
     for (const note of draft.notes ?? []) parts.push(el('p', { class: 'muted' }, [textNode(`Uwaga: ${note}`)]));
     for (const issue of draft.review_issues ?? []) parts.push(el('p', { class: 'muted' }, [textNode(`Review: ${issue}`)]));
-    if (draft.review_status === 'NEEDS_DAMIAN') parts.push(el('p', { class: 'muted' }, [textNode('Nie przygotowano odpowiedzi na siłę: przeczytaj wiadomość klienta powyżej.')]));
+    if (draft.review_status === 'NEEDS_OSKAR') parts.push(el('p', { class: 'muted' }, [textNode('Nie przygotowano odpowiedzi na siłę: przeczytaj wiadomość klienta powyżej.')]));
     if (draft.approved_at) {
       parts.push(stateTag('ok', 'ZATWIERDZONE PRZEZ WŁAŚCICIELA · NIE WYSŁANO'));
-    } else if (draft.review_status === 'READY_FOR_DAMIAN' && !draft.is_test) {
+    } else if (draft.review_status === 'READY_FOR_OSKAR' && !draft.is_test) {
       parts.push(el('button', {
         type: 'button',
         class: 'btn-quiet',

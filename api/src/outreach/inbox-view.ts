@@ -219,7 +219,7 @@ export interface ResponseDraftView {
   intent: string;
   subject: string | null;
   body: string | null;
-  review_status: 'READY_FOR_DAMIAN' | 'BLOCKED' | 'NEEDS_DAMIAN';
+  review_status: 'READY_FOR_OSKAR' | 'BLOCKED' | 'NEEDS_OSKAR';
   review_issues: string[];
   notes: string[];
   website: unknown;
@@ -246,7 +246,7 @@ export async function loadDraft(pool: pg.Pool, messageId: string): Promise<Respo
 export async function approveDraft(pool: pg.Pool, messageId: string): Promise<'approved' | 'not_ready' | 'missing'> {
   const draft = await loadDraft(pool, messageId);
   if (!draft) return 'missing';
-  if (draft.review_status !== 'READY_FOR_DAMIAN' || draft.is_test) return 'not_ready';
+  if (draft.review_status !== 'READY_FOR_OSKAR' || draft.is_test) return 'not_ready';
   await pool.query('UPDATE inbox_drafts SET approved_at = COALESCE(approved_at, now()) WHERE inbox_message_id = $1', [messageId]);
   return 'approved';
 }

@@ -105,7 +105,7 @@ t('INTERESTED: intencja zapisana, szkic gotowy dla Oskara, bez zamknięcia', asy
     assert.equal((await processInboundMail(db, m, fetcherWith(null))).result, 'reply');
     assert.equal(await intentOf(db, m.messageId), 'INTERESTED');
     const d = await draftFor(db, m.messageId);
-    assert.equal(d?.review_status, 'READY_FOR_DAMIAN', d?.review_issues.join('; '));
+    assert.equal(d?.review_status, 'READY_FOR_OSKAR', d?.review_issues.join('; '));
     assert.match(d?.body ?? '', /^Hello,/);
     assert.equal(await closureOf(db, c.id), null);
   } finally {
@@ -120,14 +120,14 @@ t('QUESTION i PRICE_QUESTION: właściwe szkice, cena bez kwoty', async () => {
     const qm = replyFrom(q.email, 'Who handles this at your company?', await ourSend(db, q.id, q.email, 2));
     await processInboundMail(db, qm, fetcherWith(null));
     assert.equal(await intentOf(db, qm.messageId), 'QUESTION');
-    assert.equal((await draftFor(db, qm.messageId))?.review_status, 'READY_FOR_DAMIAN');
+    assert.equal((await draftFor(db, qm.messageId))?.review_status, 'READY_FOR_OSKAR');
 
     const p = await company(db, 'price');
     const pm = replyFrom(p.email, 'How much would this cost for us?', await ourSend(db, p.id, p.email, 2));
     await processInboundMail(db, pm, fetcherWith(null));
     assert.equal(await intentOf(db, pm.messageId), 'PRICE_QUESTION');
     const pd = await draftFor(db, pm.messageId);
-    assert.equal(pd?.review_status, 'READY_FOR_DAMIAN', pd?.review_issues.join('; '));
+    assert.equal(pd?.review_status, 'READY_FOR_OSKAR', pd?.review_issues.join('; '));
     assert.doesNotMatch(pd?.body ?? '', /[£$€]\s?\d/);
   } finally {
     await db.end();
@@ -172,7 +172,7 @@ t('DO_NOT_CONTACT zachowuje suppression, blokadę i wpada do NIE KONTAKTOWAĆ', 
   }
 });
 
-t('UNCERTAIN trafia do NEEDS DAMIAN z treścią klienta i bez szkicu sprzedażowego', async () => {
+t('UNCERTAIN trafia do NEEDS OSKAR z treścią klienta i bez szkicu sprzedażowego', async () => {
   const db = pool();
   try {
     const c = await company(db, 'uncertain');
@@ -180,7 +180,7 @@ t('UNCERTAIN trafia do NEEDS DAMIAN z treścią klienta i bez szkicu sprzedażow
     await processInboundMail(db, m, fetcherWith(null));
     assert.equal(await intentOf(db, m.messageId), 'UNCERTAIN');
     const d = await draftFor(db, m.messageId);
-    assert.equal(d?.review_status, 'NEEDS_DAMIAN');
+    assert.equal(d?.review_status, 'NEEDS_OSKAR');
     assert.equal(d?.body, null);
   } finally {
     await db.end();
@@ -208,7 +208,7 @@ t('HAS_WEBSITE_ALREADY z URL: weryfikacja strony, szkic z okazją, sekwencja zat
     await processInboundMail(db, m, fetcherWith('<html><head><title>Acme</title></head><body>hi</body></html>'));
     assert.equal(await intentOf(db, m.messageId), 'HAS_WEBSITE_ALREADY');
     const d = await draftFor(db, m.messageId);
-    assert.equal(d?.review_status, 'READY_FOR_DAMIAN', d?.review_issues.join('; '));
+    assert.equal(d?.review_status, 'READY_FOR_OSKAR', d?.review_issues.join('; '));
     assert.match(d?.body ?? '', /e2e-hasweb\.example/);
     assert.equal(await closureOf(db, c.id), 'has_website');
     assert.equal(await followupDue(db, c.id), false, 'nowa sekwencja strony musi być zatrzymana');
@@ -268,7 +268,7 @@ t('trasy szkiców: GET zwraca szkic, zatwierdzenie tylko dla gotowego i bez wysy
     });
     const get = await app.inject({ method: 'GET', url: `/api/inbox/${id}/draft` });
     assert.equal(get.statusCode, 200);
-    assert.equal(get.json().draft.review_status, 'READY_FOR_DAMIAN');
+    assert.equal(get.json().draft.review_status, 'READY_FOR_OSKAR');
     const approve = await app.inject({ method: 'POST', url: `/api/inbox/${id}/draft/approve`, payload: {} });
     assert.equal(approve.statusCode, 200);
     const row = await draftFor(db, m.messageId);
@@ -298,7 +298,7 @@ t('COMPANY MATCH bez In-Reply-To: nadawca z adresu, na który pisaliśmy, daje i
     const outcome = await processInboundMail(db, m, fetcherWith(null));
     assert.equal(outcome.companyId, c.id, 'vornvex dopasowana po adresie nadawcy');
     assert.equal(await intentOf(db, m.messageId), 'INTERESTED');
-    assert.equal((await draftFor(db, m.messageId))?.review_status, 'READY_FOR_DAMIAN');
+    assert.equal((await draftFor(db, m.messageId))?.review_status, 'READY_FOR_OSKAR');
   } finally {
     await db.end();
   }

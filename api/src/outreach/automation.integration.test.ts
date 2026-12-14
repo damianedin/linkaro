@@ -131,7 +131,7 @@ test('przypomnienie: po 7 dniach, raz; odpowiedź, wypis i zwrot je blokują', {
     const bounced = await make('bounced');
     const bounce = await processInboundMail(pool, {
       messageId: `<in-bounce-${run}>`,
-      from: 'mailer-daemon@example.net',
+      from: 'mailer-daemon@example.com',
       subject: 'Mail delivery failed',
       text: `Final-Recipient: rfc822; ${mailTo('bounced')}\nStatus: 5.1.1`,
     });

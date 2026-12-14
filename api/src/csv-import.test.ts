@@ -108,7 +108,7 @@ test('kolumna Strona FB jest rozpoznawana i zapisywana kanonicznie; zły adres t
 
 function fbClient(existingFacebook: string | null, sourceCode = 'legacy') {
   const calls: Array<{ sql: string; params: unknown[] }> = [];
-  const existing = { id: 'e1', name: 'VEXAN DECOR', city: null, company_number: null, email: 'user12@gmail.com', website: null, source_code: sourceCode, status: 'approved', domain: 'gmail.com', postcode: null };
+  const existing = { id: 'e1', name: 'VEXAN DECOR', city: null, company_number: null, email: 'owner@example.com', website: null, source_code: sourceCode, status: 'approved', domain: 'gmail.com', postcode: null };
   const client = {
     query: async (sql: string, params: unknown[] = []) => {
       calls.push({ sql, params });
@@ -121,7 +121,7 @@ function fbClient(existingFacebook: string | null, sourceCode = 'legacy') {
 }
 
 test('vornvex już w bazie: plik uzupełnia pustą Stronę FB, nie nadpisuje istniejącej', async () => {
-  const parsed = parseCompaniesCsv('name,email,facebook\nVEXAN DECOR,user12@gmail.com,facebook.com/vexandecor\n');
+  const parsed = parseCompaniesCsv('name,email,facebook\nVEXAN DECOR,owner@example.com,facebook.com/vexandecor\n');
   const preview = fbClient(null);
   const p = await runCsvImport(preview.client, parsed, { commit: false, includePossible: false });
   assert.equal(p.counts.blocked, 1);

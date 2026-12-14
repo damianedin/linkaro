@@ -138,7 +138,7 @@ test('pewny duplikat ma werdykt confirmed i jest pierwszy na liście', async () 
 });
 
 test('e-mail z domeny publicznej nie jest traktowany jako wspólna domena firmy', async () => {
-  const body = manualCompanyBody.parse({ name: 'Jan Kowalski Cleaning', email: 'user65@gmail.com' });
+  const body = manualCompanyBody.parse({ name: 'Example Cleaning Ltd', email: 'user65@gmail.com' });
   const { db, params } = duplicatePool([]);
   await findManualDuplicates(db, body);
   assert.equal(params[0]?.[2], null, 'gmail.com nie jest domeną firmy');

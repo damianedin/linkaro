@@ -32,7 +32,7 @@ export const REIACH: GoldenCase = {
   },
   domain: 'treycor.fictional',
   pages: [
-    { url: 'https://www.treycor.fictional/', html: html('<h1>treycor Architects</h1><p>8 Darnaway Street, Edinburgh EH3 6BG</p><p>01632 960 001 <a href="mailto:contact@treycor.fictional">contact@treycor.fictional</a></p>') },
+    { url: 'https://www.treycor.fictional/', html: html('<h1>treycor Architects</h1><p>8 Darnaway Street, Edinburgh EH3 6BG</p><p>01632 960001 <a href="mailto:contact@treycor.fictional">contact@treycor.fictional</a></p>') },
     {
       url: 'https://www.treycor.fictional/information',
       html: html('<h2>Information</h2><p>treycor Architects Limited. Registered in Scotland No 900012. Registered office 8 Darnaway Street, Edinburgh EH3 6BG.</p><p>Membership of Professional Bodies: RIBA, RIAS.</p>'),
@@ -84,7 +84,7 @@ export const NEIL_NISBET: GoldenCase = {
   pages: [
     {
       url: 'https://www.cormirtalmir.com/',
-      html: html('<h1>WELCOME TO CORMIR TALMIR &amp; CO</h1><p>Established in 1991, cormir talmir &amp; Co. is a small firm of chartered accountants based in Edinburgh.</p><p>Neil Talmir Managing Director</p><p>cormir talmir &amp; Co, Thain House, 226 Queensferry Road, Edinburgh, UK user54@cormirtalmir.com 01632-960-002</p>'),
+      html: html('<h1>WELCOME TO CORMIR TALMIR &amp; CO</h1><p>Established in 1991, cormir talmir &amp; Co. is a small firm of chartered accountants based in Edinburgh.</p><p>Neil Talmir Managing Director</p><p>cormir talmir &amp; Co, Thain House, 226 Queensferry Road, Edinburgh, UK user54@cormirtalmir.com 01632 960002</p>'),
     },
   ],
   manualTruth: 'owned',
@@ -98,7 +98,7 @@ export const ZONE: GoldenCase = {
   company: { name: 'ROSMIR LIMITED', companyNumber: 'SC900018', postcode: 'EH5 1HD', city: 'Edinburgh', addressLine: '211 Granton Road', officers: [{ name: 'JAMIESON, David' }] },
   domain: 'rosmir.fictional',
   pages: [
-    { url: 'https://rosmir.fictional/contact', html: html('<p>rosmir 211 Granton Road, Edinburgh EH5 1HD 01632 960 003 info@rosmir.fictional</p><footer>Registered in Scotland. Company Number: SC900018. © rosmir 2017.</footer>') },
+    { url: 'https://rosmir.fictional/contact', html: html('<p>rosmir 211 Granton Road, Edinburgh EH5 1HD 01632 960003 info@rosmir.fictional</p><footer>Registered in Scotland. Company Number: SC900018. © rosmir 2017.</footer>') },
   ],
   manualTruth: 'owned',
   expected: 'CONFIRMED',

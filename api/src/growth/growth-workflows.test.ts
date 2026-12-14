@@ -62,7 +62,7 @@ test('claim verification helpers: company domain only, officer name match, safe 
   assert.equal(emailMatchesDomain('user59@talbren.fictional', 'www.talbren.fictional'), true);
   assert.equal(emailMatchesDomain('user60@mail.talbren.fictional', 'talbren.fictional'), true);
   assert.equal(emailMatchesDomain('user61@mirtal.fictional', 'talbren.fictional'), false);
-  assert.equal(emailMatchesDomain('user62@gmail.com', null), false);
+  assert.equal(emailMatchesDomain('owner@example.com', null), false);
   assert.equal(claimantMatchesOfficer('Jane Smith', ['SMITH, Jane Mary']), true);
   assert.equal(claimantMatchesOfficer('Jane Smith', ['SMITH, John']), false);
   assert.equal(claimantMatchesOfficer('Smith', ['SMITH, Jane']), false);

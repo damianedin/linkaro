@@ -104,7 +104,7 @@ test('claim feeds the registry only after human approval', () => {
 function fake(id: SourceAdapter['id'], cost: number, state: 'enabled' | 'blocked' = 'enabled', fail = false): SourceAdapter & { calls: number } {
   return {
     id, kind: cost > 0 ? 'paid_search' : 'open_data', official: true, costPerCall: cost, calls: 0,
-    status: () => (state === 'enabled' ? { state } : { state, reason: 'NEEDS DAMIAN' }),
+    status: () => (state === 'enabled' ? { state } : { state, reason: 'NEEDS OSKAR' }),
     async search() {
       this.calls += 1;
       if (fail) throw new Error('boom');

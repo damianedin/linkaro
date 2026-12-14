@@ -14,7 +14,7 @@ import { resolveSite } from './site-resolver.js';
 const page = (body: string) => () =>
   new Response(`<!doctype html><html><body>${body}</body></html>`, { status: 200, headers: { 'content-type': 'text/html; charset=utf-8' } });
 
-const REIACH_HOME = '<h1>treycor Architects</h1><p>8 Darnaway Street, Edinburgh EH3 6BG</p><p>01632 960 001</p>';
+const REIACH_HOME = '<h1>treycor Architects</h1><p>8 Darnaway Street, Edinburgh EH3 6BG</p><p>01632 960001</p>';
 const REIACH_INFO_BARE = '<h2>Information</h2><p>treycor Architects Limited. Registered in Scotland No 900012. Registered office 8 Darnaway Street, Edinburgh EH3 6BG.</p>';
 const REIACH_INFO_PREFIXED = '<h2>Information</h2><p>treycor Architects Limited. Company number SC900012. Registered office 8 Darnaway Street, Edinburgh EH3 6BG.</p>';
 

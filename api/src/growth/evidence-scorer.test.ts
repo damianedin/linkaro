@@ -43,7 +43,7 @@ test('numer z prefiksem ze spacją (SC 900012) to dopasowanie prefixed', () => {
 
 test('same cyfry bez kontekstu rejestrowego, w telefonie lub cenie nie są dopasowaniem', () => {
   const number = normalizeChNumber('SC900012')!;
-  for (const body of ['<p>Call 0131 900012 today</p>', '<p>Price £140,947</p>', '<p>Ref 900012</p>', '<p>Tel 07700 900123</p>', '<p>01632 960 001</p>']) {
+  for (const body of ['<p>Call 0131 900012 today</p>', '<p>Price £140,947</p>', '<p>Ref 900012</p>', '<p>Tel 07700 900123</p>', '<p>01632 960001</p>']) {
     assert.deepEqual(scanChNumber(pageText(body), number).occurrences, [], body);
   }
 });

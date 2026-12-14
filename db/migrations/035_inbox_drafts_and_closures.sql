@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS inbox_drafts (
   intent text NOT NULL,
   subject text,
   body text,
-  review_status text NOT NULL CHECK (review_status IN ('READY_FOR_DAMIAN', 'BLOCKED', 'NEEDS_DAMIAN')),
+  review_status text NOT NULL CHECK (review_status IN ('READY_FOR_OSKAR', 'BLOCKED', 'NEEDS_OSKAR')),
   review_issues jsonb NOT NULL DEFAULT '[]'::jsonb,
   notes jsonb NOT NULL DEFAULT '[]'::jsonb,
   website jsonb,

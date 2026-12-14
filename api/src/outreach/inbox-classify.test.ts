@@ -57,12 +57,12 @@ test('trwały zwrot w formacie DSN i IONOS', () => {
 });
 
 test('opóźnienie dostarczenia nie wyklucza adresu', () => {
-  const result = classifyMail(mail({ from: 'postmaster@x.com', subject: 'Delivery delayed', text: 'will retry\nuser80@corbren.fictional\nStatus: 4.4.7' }));
+  const result = classifyMail(mail({ from: 'postmaster@example.com', subject: 'Delivery delayed', text: 'will retry\nuser80@corbren.fictional\nStatus: 4.4.7' }));
   assert.equal(result.kind, 'auto_reply');
 });
 
 test('zwykły nadawca nie może udawać zwrotu', () => {
-  assert.equal(classifyMail(mail({ text: 'Final-Recipient: rfc822; user83@x.com\nStatus: 5.1.1' })).kind, 'reply');
+  assert.equal(classifyMail(mail({ text: 'Final-Recipient: rfc822; user83@example.com\nStatus: 5.1.1' })).kind, 'reply');
 });
 
 test('ownText ucina cytat', () => {

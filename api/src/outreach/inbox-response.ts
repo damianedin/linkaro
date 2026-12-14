@@ -27,7 +27,7 @@ export interface ResponseDraft {
   notes: string[];
 }
 
-export type ReviewStatus = 'READY_FOR_DAMIAN' | 'BLOCKED';
+export type ReviewStatus = 'READY_FOR_OSKAR' | 'BLOCKED';
 
 export interface ReviewResult {
   status: ReviewStatus;
@@ -154,5 +154,5 @@ export function reviewDraft(draft: ResponseDraft, allowedUrls: string[] = []): R
   for (const url of draft.body.match(/https?:\/\/[^\s)]+/g) ?? []) {
     if (!allowedUrls.includes(url)) issues.push(`Adres spoza wiadomości klienta: ${url}`);
   }
-  return { status: issues.length === 0 ? 'READY_FOR_DAMIAN' : 'BLOCKED', issues };
+  return { status: issues.length === 0 ? 'READY_FOR_OSKAR' : 'BLOCKED', issues };
 }

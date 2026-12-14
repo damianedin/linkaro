@@ -1,5 +1,5 @@
 /** Token agenta używany w robots.txt. Bez danych kontaktowych operatora (zob. fetcher.ts). */
-export const BOT_TOKEN = 'linkaro-mvp';
+export const BOT_TOKEN = 'placeholder-bot-ua';
 
 interface Rule {
   allow: boolean;

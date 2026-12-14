@@ -238,7 +238,7 @@ export class MetaSource implements SourceAdapter {
   }
 }
 
-// ---------------------------------------------------------------- Google Places API (opcjonalne, płatne – NEEDS DAMIAN)
+// ---------------------------------------------------------------- Google Places API (opcjonalne, płatne – NEEDS OSKAR)
 
 interface Place {
   id?: unknown;
@@ -285,7 +285,7 @@ export class GooglePlacesSource implements SourceAdapter {
   readonly costPerCall = 1;
   constructor(private readonly deps: { enabled: boolean; apiKey: string | null; fetchJson: FetchJson }) {}
   status(): AdapterStatus {
-    if (!this.deps.enabled || !this.deps.apiKey) return { state: 'blocked', reason: 'NEEDS DAMIAN: decyzja o kosztach i klucz Google Places API' };
+    if (!this.deps.enabled || !this.deps.apiKey) return { state: 'blocked', reason: 'NEEDS OSKAR: decyzja o kosztach i klucz Google Places API' };
     return { state: 'enabled' };
   }
   async search(query: SourceQuery, now: Date): Promise<SourceRecord[]> {
@@ -410,7 +410,7 @@ export function fromClaim(input: ClaimInput, now: Date): SourceRecord | null {
 }
 
 /**
- * Konfiguracja Google Places z env (domyślnie zablokowane – NEEDS DAMIAN: koszty i klucz):
+ * Konfiguracja Google Places z env (domyślnie zablokowane – NEEDS OSKAR: koszty i klucz):
  * GOOGLE_PLACES_ENABLED=true, klucz wyłącznie z pliku GOOGLE_PLACES_API_KEY_FILE, budżet GOOGLE_PLACES_MAX_REQUESTS
  * (domyślnie 0 = brak płatnych zapytań; maks. 200 na przebieg). Budżet trafia do RunPolicy.maxCostUnits.
  */

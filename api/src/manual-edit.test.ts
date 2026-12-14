@@ -33,7 +33,7 @@ test('manual edit: written to the given LINKARO company_id with audit trail; man
   registerRoutes(app, pool, { adminPassword: ADMIN_PASSWORD, ingestToken: 'i'.repeat(24), tavilyEnabled: false } as unknown as Config);
   await app.ready();
   const response = await app.inject({ method: 'POST', url: `/api/companies/${TARGET}/manual-edit`, headers: { authorization: basicAuth },
-    payload: { changed_by: 'Oskar', changes: { phone: '01632 960 006', website: 'talvex.fictional' }, expected: { phone: null, website: null }, evidence: null } });
+    payload: { changed_by: 'Oskar', changes: { phone: '01632 960001', website: 'talvex.fictional' }, expected: { phone: null, website: null }, evidence: null } });
   assert.equal(response.statusCode, 200, response.body);
   assert.equal(response.json().sent, false);
 
@@ -43,7 +43,7 @@ test('manual edit: written to the given LINKARO company_id with audit trail; man
   assert.match(update.sql, /WHERE id = \$1$/);
   const audit = calls.filter((c) => c.sql.includes('INSERT INTO company_manual_edits'));
   assert.deepEqual(audit.map((c) => [c.params[0], c.params[1], c.params[2], c.params[3], c.params[5]]),
-    [[TARGET, 'phone', null, '01632 960 006', 'Oskar'], [TARGET, 'website', null, 'https://talvex.fictional/', 'Oskar']]);
+    [[TARGET, 'phone', null, '01632 960001', 'Oskar'], [TARGET, 'website', null, 'https://talvex.fictional/', 'Oskar']]);
 
   // 2. Ręczna strona: URL PROVIDED MANUALLY → status 'unknown' (do weryfikacji), nigdy 'confirmed'.
   const set = (column: string) => update.params[update.sql.split(', ').findIndex((part) => part.trim().startsWith(`${column} =`)) + 1];
@@ -54,7 +54,7 @@ test('manual edit: written to the given LINKARO company_id with audit trail; man
   // Nieznany rekord: brak zapisu (bez dopasowania po nazwie).
   const before = calls.length;
   const missing = await app.inject({ method: 'POST', url: '/api/companies/22222222-2222-4222-8222-222222222222/manual-edit', headers: { authorization: basicAuth },
-    payload: { changed_by: 'Oskar', changes: { phone: '01632 960 006' } } });
+    payload: { changed_by: 'Oskar', changes: { phone: '01632 960001' } } });
   assert.equal(missing.statusCode, 404);
   assert.ok(!calls.slice(before).some((c) => c.sql.startsWith('UPDATE companies') || c.sql.includes('INSERT INTO company_manual_edits')));
   await app.close();

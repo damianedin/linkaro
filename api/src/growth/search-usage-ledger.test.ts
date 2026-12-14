@@ -10,7 +10,7 @@ const okFetch = (async () => new Response(JSON.stringify({ web: { results: [{ ur
 const statusFetch = (status: number) => (async () => new Response('{}', { status })) as unknown as typeof fetch;
 
 function brave(ledger: InMemorySearchUsageLedger | PgSearchUsageLedger, fetchImpl: typeof fetch = okFetch, monthlyLimit = 3) {
-  return new BraveSearchProvider({ apiKey: 'test-key-not-real', fetchImpl, monthlyLimit, now: NOW, ledger });
+  return new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY-real', fetchImpl, monthlyLimit, now: NOW, ledger });
 }
 
 test('restart API: nowa instancja adaptera z tym samym licznikiem widzi zużycie i zatrzymuje się na limicie', async () => {
@@ -30,11 +30,11 @@ test('restart API: nowa instancja adaptera z tym samym licznikiem widzi zużycie
 });
 
 test('bez trwałego licznika (flaga wyłączona) restart zeruje licznik – zachowanie dotychczasowe', async () => {
-  const a = new BraveSearchProvider({ apiKey: 'test-key-not-real', fetchImpl: okFetch, monthlyLimit: 1, now: NOW });
+  const a = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY-real', fetchImpl: okFetch, monthlyLimit: 1, now: NOW });
   await a.beginBatch();
   await a.search('a', 5);
   await assert.rejects(a.search('b', 5), SearchHaltedError);
-  const b = new BraveSearchProvider({ apiKey: 'test-key-not-real', fetchImpl: okFetch, monthlyLimit: 1, now: NOW });
+  const b = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY-real', fetchImpl: okFetch, monthlyLimit: 1, now: NOW });
   await b.beginBatch();
 });
 
@@ -86,10 +86,10 @@ test('wynik i kod HTTP są zapisywane; 429 zatrzymuje adapter z wynikiem halted;
 
 test('nowy miesiąc ma osobny limit', async () => {
   const ledger = new InMemorySearchUsageLedger();
-  const dec = new BraveSearchProvider({ apiKey: 'test-key-not-real', fetchImpl: okFetch, monthlyLimit: 1, now: NOW, ledger });
+  const dec = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY-real', fetchImpl: okFetch, monthlyLimit: 1, now: NOW, ledger });
   await dec.beginBatch();
   await dec.search('a', 5);
-  const jan = new BraveSearchProvider({ apiKey: 'test-key-not-real', fetchImpl: okFetch, monthlyLimit: 1, now: () => new Date('2027-01-01T00:00:00Z'), ledger });
+  const jan = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY-real', fetchImpl: okFetch, monthlyLimit: 1, now: () => new Date('2027-01-01T00:00:00Z'), ledger });
   await jan.beginBatch();
   await jan.search('b', 5);
   assert.deepEqual(ledger.rows.map((r) => r.month), ['2026-12', '2027-01']);

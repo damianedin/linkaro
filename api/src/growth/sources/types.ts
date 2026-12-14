@@ -69,7 +69,7 @@ export type AdapterState = 'enabled' | 'disabled' | 'blocked';
 
 export interface AdapterStatus {
   state: AdapterState;
-  /** Powód stanu innego niż enabled – do panelu i raportu (BLOCKED / NEEDS DAMIAN). */
+  /** Powód stanu innego niż enabled – do panelu i raportu (BLOCKED / NEEDS OSKAR). */
   reason?: string;
 }
 

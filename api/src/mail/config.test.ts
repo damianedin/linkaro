@@ -23,7 +23,7 @@ test('port 465 selects implicit TLS', () => {
 });
 
 test('config never contains a password value, only the secret file path', () => {
-  const c = loadMailConfig({ ...base, SMTP_PASSWORD: 'should-not-be-read' });
+  const c = loadMailConfig({ ...base, SMTP_PASSWORD: 'PLACEHOLDER_SMTP_PASSWORD' });
   assert.equal(c.passwordFile, '/run/secrets/smtp_password');
   assert.ok(!JSON.stringify(c).includes('should-not-be-read'));
 });

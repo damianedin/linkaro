@@ -38,7 +38,7 @@ function fakeTavily(options: FakeOptions = {}) {
   };
 }
 
-const KEY = 'tvly-test-key-000000';
+const KEY = 'PLACEHOLDER_TEST_KEY';
 
 test('beginBatch odczytuje /usage dokładnie raz, niezależnie od liczby wyszukiwań w partii', async () => {
   const fake = fakeTavily();

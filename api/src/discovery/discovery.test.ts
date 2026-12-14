@@ -92,7 +92,7 @@ test('CompaniesHouseSource sends SIC, location, paging and Basic auth; maps the 
         headers: { 'content-type': 'application/json' },
       }),
   );
-  const source = new CompaniesHouseSource('test-key-900001', new RequestLimiter(0), fn);
+  const source = new CompaniesHouseSource('PLACEHOLDER_TEST_KEY', new RequestLimiter(0), fn);
   const page = await source.search({ sicCode: '81210', location: 'Scotland', startIndex: 200, size: 100 });
 
   const url = calls[0]!.url;
@@ -103,7 +103,7 @@ test('CompaniesHouseSource sends SIC, location, paging and Basic auth; maps the 
   assert.equal(url.searchParams.get('start_index'), '200');
   assert.equal(url.searchParams.get('size'), '100');
   assert.equal(url.searchParams.get('company_status'), 'active');
-  assert.equal(calls[0]!.headers.Authorization, `Basic ${Buffer.from('test-key-900001:').toString('base64')}`);
+  assert.equal(calls[0]!.headers.Authorization, `Basic ${Buffer.from('PLACEHOLDER_TEST_KEY:').toString('base64')}`);
 
   assert.equal(page.totalResults, 1);
   assert.equal(page.hits[0]?.companyNumber, '12345678');
@@ -115,7 +115,7 @@ test('CompaniesHouseSource sends SIC, location, paging and Basic auth; maps the 
 test('CompaniesHouseSource turns HTTP 429 into RateLimitedError with Retry-After', async () => {
   const { fn } = fakeFetch(() => new Response('', { status: 429, headers: { 'retry-after': '30' } }));
   const limiter = new RequestLimiter(0);
-  const source = new CompaniesHouseSource('test-key-900001', limiter, fn);
+  const source = new CompaniesHouseSource('PLACEHOLDER_TEST_KEY', limiter, fn);
   await assert.rejects(
     () => source.search({ sicCode: '81210', location: null, startIndex: 0, size: 100 }),
     (error: unknown) => error instanceof RateLimitedError && error.retryAfterMs === 30_000,
@@ -124,14 +124,14 @@ test('CompaniesHouseSource turns HTTP 429 into RateLimitedError with Retry-After
 
 test('CompaniesHouseSource treats HTTP 404 as an empty result', async () => {
   const { fn } = fakeFetch(() => new Response('', { status: 404 }));
-  const source = new CompaniesHouseSource('test-key-900001', new RequestLimiter(0), fn);
+  const source = new CompaniesHouseSource('PLACEHOLDER_TEST_KEY', new RequestLimiter(0), fn);
   const page = await source.search({ sicCode: '81210', location: null, startIndex: 0, size: 100 });
   assert.deepEqual(page, { hits: [], totalResults: 0 });
 });
 
 test('CompaniesHouseSource raises on other HTTP errors', async () => {
   const { fn } = fakeFetch(() => new Response('', { status: 500 }));
-  const source = new CompaniesHouseSource('test-key-900001', new RequestLimiter(0), fn);
+  const source = new CompaniesHouseSource('PLACEHOLDER_TEST_KEY', new RequestLimiter(0), fn);
   await assert.rejects(() => source.search({ sicCode: '81210', location: null, startIndex: 0, size: 100 }), /HTTP 500/);
 });
 

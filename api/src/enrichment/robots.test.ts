@@ -15,7 +15,7 @@ test('wildcard group disallows matching prefixes', () => {
 });
 
 test('a specific group for our token takes precedence over the wildcard group', () => {
-  const robots = 'User-agent: *\nDisallow: /\n\nUser-agent: linkaro-mvp\nAllow: /\n';
+  const robots = 'User-agent: *\nDisallow: /\n\nUser-agent: placeholder-bot-ua\nAllow: /\n';
   assert.equal(isPathAllowed(robots, '/contact'), true);
 });
 

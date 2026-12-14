@@ -146,7 +146,7 @@ test('Brave URL is verified by evidence-scorer before Lead Intelligence: own sit
   };
   const pages: Record<string, string> = {
     'https://sparcor.fictional/': '<html><head><title>sparcor Edinburgh</title><meta name="viewport" content="width=device-width"></head><body><h1>sparcor</h1><a href="mailto:hello@sparcor.fictional">Email us</a><footer>sparcor Ltd, registered in Scotland, company number SC900015. 1 High Street, Edinburgh EH1 1AA</footer></body></html>',
-    'https://randomsalon.example/': '<html><head><title>Totally Different ulmros Glasgow</title></head><body><h1>Different ulmros</h1><p>Glasgow G1 1AA</p></body></html>',
+    'https://randomsalon.example/': '<html><head><title>Totally Different mirdun Glasgow</title></head><body><h1>Different mirdun</h1><p>Glasgow G1 1AA</p></body></html>',
   };
   const verifyWebsite = websiteVerifierWith(async (home) => ({ pages: pages[home] ? [{ url: home, html: pages[home]! }] : [], homeFailure: null }));
   const result = await runDiscoveryJob(

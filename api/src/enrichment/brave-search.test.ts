@@ -38,14 +38,14 @@ const RESULTS = {
 
 test('wyszukiwanie wymaga wcześniejszego beginBatch', async () => {
   const { fetchImpl, calls } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await assert.rejects(provider.search('zanbren', 5), SearchHaltedError);
   assert.equal(calls.length, 0);
 });
 
 test('żądanie idzie na endpoint Brave z kluczem w nagłówku i parametrami GB', async () => {
   const { fetchImpl, calls } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await provider.beginBatch();
   await provider.search('zanbren Ltd Glasgow', 5);
 
@@ -55,12 +55,12 @@ test('żądanie idzie na endpoint Brave z kluczem w nagłówku i parametrami GB'
   assert.equal(call.url.origin + call.url.pathname, BRAVE_ENDPOINT);
   assert.equal(call.url.searchParams.get('q'), 'zanbren Ltd Glasgow');
   assert.equal(call.url.searchParams.get('country'), 'gb');
-  assert.equal(call.headers['x-subscription-token'], 'test-key-900001');
+  assert.equal(call.headers['x-subscription-token'], 'PLACEHOLDER_TEST_KEY');
 });
 
 test('wyniki są parsowane do adresów, pomijając niepoprawne i wykluczone domeny', async () => {
   const { fetchImpl } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await provider.beginBatch();
   const urls = await provider.search('zanbren', 10, { excludeDomains: ['directory.example.com'] });
 
@@ -69,7 +69,7 @@ test('wyniki są parsowane do adresów, pomijając niepoprawne i wykluczone dome
 
 test('wykluczenie domeny obejmuje także subdomeny', async () => {
   const { fetchImpl } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await provider.beginBatch();
   const urls = await provider.search('zanbren', 10, { excludeDomains: ['zanbren.fictional'] });
 
@@ -78,7 +78,7 @@ test('wykluczenie domeny obejmuje także subdomeny', async () => {
 
 test('limit wyników jest respektowany', async () => {
   const { fetchImpl } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await provider.beginBatch();
   const urls = await provider.search('zanbren', 1);
 
@@ -87,7 +87,7 @@ test('limit wyników jest respektowany', async () => {
 
 test('HTTP 402 zatrzymuje adapter na stałe, bez kolejnych żądań', async () => {
   const { fetchImpl, calls } = stubFetch([{ status: 402, body: { error: { code: 'USAGE_LIMIT_EXCEEDED' } } }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await provider.beginBatch();
 
   await assert.rejects(provider.search('zanbren', 5), SearchHaltedError);
@@ -99,7 +99,7 @@ test('HTTP 402 zatrzymuje adapter na stałe, bez kolejnych żądań', async () =
 
 test('HTTP 429 zatrzymuje adapter (bez ponawiania)', async () => {
   const { fetchImpl, calls } = stubFetch([{ status: 429 }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl });
   await provider.beginBatch();
 
   await assert.rejects(provider.search('zanbren', 5), SearchHaltedError);
@@ -109,7 +109,7 @@ test('HTTP 429 zatrzymuje adapter (bez ponawiania)', async () => {
 
 test('inny błąd HTTP nie zatrzymuje adaptera, ale zużywa limit', async () => {
   const { fetchImpl } = stubFetch([{ status: 500 }, { status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl, monthlyLimit: 2 });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl, monthlyLimit: 2 });
   await provider.beginBatch();
 
   await assert.rejects(provider.search('zanbren', 5), (error: unknown) => !(error instanceof SearchHaltedError));
@@ -120,7 +120,7 @@ test('inny błąd HTTP nie zatrzymuje adaptera, ale zużywa limit', async () => 
 
 test('twardy miesięczny limit blokuje wyszukiwanie przed wysłaniem żądania', async () => {
   const { fetchImpl, calls } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl, monthlyLimit: 2 });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl, monthlyLimit: 2 });
   await provider.beginBatch();
   await provider.search('one', 5);
   await provider.search('two', 5);
@@ -132,7 +132,7 @@ test('twardy miesięczny limit blokuje wyszukiwanie przed wysłaniem żądania',
 test('licznik miesiąca resetuje się w nowym miesiącu', async () => {
   let now = new Date('2026-12-31T23:00:00Z');
   const { fetchImpl, calls } = stubFetch([{ status: 200, body: RESULTS }]);
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl, monthlyLimit: 1, now: () => now });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl, monthlyLimit: 1, now: () => now });
 
   await provider.beginBatch();
   await provider.search('december', 5);
@@ -149,6 +149,6 @@ test('pusty klucz nie tworzy adaptera', () => {
 });
 
 test('kod dostawcy to brave', () => {
-  const provider = new BraveSearchProvider({ apiKey: 'test-key-900001', fetchImpl: stubFetch([{ status: 200 }]).fetchImpl });
+  const provider = new BraveSearchProvider({ apiKey: 'PLACEHOLDER_TEST_KEY', fetchImpl: stubFetch([{ status: 200 }]).fetchImpl });
   assert.equal(provider.code, 'brave');
 });

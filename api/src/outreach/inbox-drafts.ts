@@ -1,5 +1,5 @@
 /**
- * Zapis szkiców odpowiedzi. Szkic zawsze trafia do kolejki właściciela (READY_FOR_DAMIAN / BLOCKED / NEEDS_DAMIAN).
+ * Zapis szkiców odpowiedzi. Szkic zawsze trafia do kolejki właściciela (READY_FOR_OSKAR / BLOCKED / NEEDS_OSKAR).
  * Ten moduł niczego nie wysyła: nie ma tu ścieżki do SMTP ani do outreach_sends.
  */
 import type pg from 'pg';
@@ -27,11 +27,11 @@ async function checkWebsite(ownText: string, fetcher: PageFetcher): Promise<Webs
 
 export async function storeDraft(pool: pg.Pool, input: DraftInput, fetcher: PageFetcher): Promise<void> {
   const base = { intent: input.intent, subject: null as string | null, body: null as string | null };
-  let row: { review_status: 'READY_FOR_DAMIAN' | 'BLOCKED' | 'NEEDS_DAMIAN'; review_issues: string[]; notes: string[]; website: unknown; subject: string | null; body: string | null };
+  let row: { review_status: 'READY_FOR_OSKAR' | 'BLOCKED' | 'NEEDS_OSKAR'; review_issues: string[]; notes: string[]; website: unknown; subject: string | null; body: string | null };
 
   if (input.intent === 'UNCERTAIN') {
     row = {
-      review_status: 'NEEDS_DAMIAN',
+      review_status: 'NEEDS_OSKAR',
       review_issues: [],
       notes: ['Klasyfikacja niepewna: żaden wzorzec nie pasuje jednoznacznie. Przeczytaj wiadomość i odpowiedz ręcznie.'],
       website: null,

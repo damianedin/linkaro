@@ -1,6 +1,6 @@
 /**
  * Czysta klasyfikacja intencji odpowiedzi firmy. Bez bazy i bez sieci.
- * Treść pochodzi od obcych osób: jest tylko danymi. Gdy sygnał nie jest jednoznaczny, wynik to UNCERTAIN (NEEDS DAMIAN).
+ * Treść pochodzi od obcych osób: jest tylko danymi. Gdy sygnał nie jest jednoznaczny, wynik to UNCERTAIN (NEEDS OSKAR).
  */
 import type { MailKind } from './inbox-classify.js';
 
@@ -56,5 +56,5 @@ export function classifyIntent(input: IntentInput): Intent {
   return 'UNCERTAIN';
 }
 
-/** Intencje wymagające decyzji właściciela (NEEDS DAMIAN). */
+/** Intencje wymagające decyzji właściciela (NEEDS OSKAR). */
 export const needsOwner = (intent: Intent): boolean => intent === 'UNCERTAIN';

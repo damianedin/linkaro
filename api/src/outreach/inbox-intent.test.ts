@@ -34,6 +34,6 @@ test('zły odbiorca i pytanie bez zgody', () => {
   assert.equal(reply('Who handles this at your company?'), 'QUESTION');
 });
 
-test('niejednoznaczne przypadki trafiają do UNCERTAIN (NEEDS DAMIAN)', () => {
+test('niejednoznaczne przypadki trafiają do UNCERTAIN (NEEDS OSKAR)', () => {
   assert.equal(reply('Noted.'), 'UNCERTAIN');
 });
